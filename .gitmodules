@@ -1,0 +1,6 @@
+[submodule "upstream/spec-kit-official"]
+	path = upstream/spec-kit-official
+	url = https://github.com/github/spec-kit.git
+[submodule "upstream/spec-kit-brownfield"]
+	path = upstream/spec-kit-brownfield
+	url = https://github.com/Quratulain-bilal/spec-kit-brownfield.git
