@@ -1,0 +1,15 @@
+{
+  "name": "spec-bbq-marketplace",
+  "interface": {
+    "displayName": "Spec BBQ"
+  },
+  "plugins": [
+    {
+      "name": "spec-bbq",
+      "source": {
+        "source": "local",
+        "path": "."
+      }
+    }
+  ]
+}

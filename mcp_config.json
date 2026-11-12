@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "spec-bbq": {
+      "command": "go",
+      "args": [
+        "run",
+        "${PLUGIN_ROOT}/cmd/spec-bbq",
+        "--plugin-root",
+        "${PLUGIN_ROOT}"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

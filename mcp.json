@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "spec-bbq": {
+      "type": "stdio",
+      "command": "go",
+      "args": [
+        "run",
+        "${PLUGIN_ROOT}/cmd/spec-bbq",
+        "--plugin-root",
+        "${PLUGIN_ROOT}"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}
