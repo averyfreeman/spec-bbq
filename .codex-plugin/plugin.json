@@ -32,9 +32,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Help me adopt spec-driven development in this codebase.",
-      "Explore and stress-test a new feature design.",
-      "Execute implementation with isolated TDD worktrees."
+      "bbq discover: scan this codebase and recommend what we should build or improve next",
+      "bbq ship: take a new feature idea from brainstorming and spec to TDD implementation and PR",
+      "bbq revise: diagnose this existing codebase across quality, completeness, and architecture"
     ],
     "brandColor": "#E05A47",
     "composerIcon": "./assets/logo.svg",

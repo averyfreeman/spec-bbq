@@ -1,105 +1,95 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker).
-disable-model-invocation: true
+description: Slice a specification, design, or conversation into dependency-ordered vertical-slice tickets or an executable TDD implementation plan (`PLAN.md` with `### Task N:` blocks consumed by `subagent-driven-development` and `executing-plans`). Use when planning implementation steps or breaking down a spec.
 ---
 
-# To Tickets
+# To Tickets & Execution Plans
 
-Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
-
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Break a specification, design, or conversation into **tracer-bullet vertical slices**, each declaring its dependencies, exact interfaces, and TDD verification steps.
 
 ## Process
 
-### 1. Gather context
+### 1. Gather context & explore the codebase
 
-Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments.
+Work from the active specification (`.specify/`, `specs/`, `ADR`, or conversation context). If you have not already explored the codebase, inspect the modules being touched so ticket titles, file paths, and signatures use the project's `CONTEXT.md` (`GLOSSARY.md`) domain vocabulary and respect existing ADRs in `docs/adr/`.
 
-### 2. Explore the codebase (optional)
+Look for opportunities to prefactor ("Make the change easy, then make the easy change").
 
-If you have not already explored the codebase, do so to understand the current state of the code. Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching.
+### 2. Draft vertical slices
 
-Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
+Break the work into **tracer bullet** tasks/tickets:
 
-### 3. Draft vertical slices
+- Each slice cuts a narrow, **complete** path through the relevant layers and ends with an independently runnable test cycle.
+- Each slice is sized to fit comfortably in a single fresh subagent context window.
+- Give each task its **blocking edges** (`Blocked by`) and **interface contract** (`Consumes` / `Produces`).
+- **Wide refactors (expand-contract)**: When a mechanical change spans many call sites, sequence it as: (1) **Expand** (add new interface beside old), (2) **Migrate** (in bounded batches that keep tests green), and (3) **Contract** (remove old form once zero callers remain).
 
-Break the work into **tracer bullet** tickets.
+### 3. Confirm breakdown with the user
 
-<vertical-slice-rules>
+Present the proposed numbered breakdown (`Title`, `Blocked by`, `Files`, and `What it delivers / verifies`). Ask if the granularity and dependency edges look right, and adjust if needed. (When running inside an autonomous `bbq ship` or `bbq extend` pipeline after the user already approved the spec, write the plan directly and present it for execution handoff.)
 
-- Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
-- A completed slice is demoable or verifiable on its own
-- Each slice is sized to fit in a single fresh context window
-- Any prefactoring should be done first
+### 4. Write the Output (Execution Plan or Tracker Tickets)
 
-</vertical-slice-rules>
+Choose the output format that matches how the work will be executed:
 
-Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
+#### Mode A: Executable TDD Plan (`PLAN.md` or `specs/<feature>/tasks.md` — Default)
 
-**Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
+Use this mode whenever the tasks will be executed by `subagent-driven-development` (`scripts/task-brief`) or `executing-plans` (`scripts/task-start` / `scripts/task-done`). Both scripts parse `### Task N:` headings directly:
 
-### 4. Quiz the user
+````markdown
+# <Feature Name> Implementation Plan
 
-Present the proposed breakdown as a numbered list. For each ticket, show:
+> **For agentic workers:** Use `subagent-driven-development` (fresh subagent per task) or `executing-plans` (inline execution) to implement this plan task-by-task.
 
-- **Title**: short descriptive name
-- **Blocked by**: which other tickets (if any) must complete first
-- **What it delivers**: the end-to-end behavior this ticket makes work
+**Goal:** <One sentence describing what this builds>
+**Spec:** <Path to spec or ADR>
 
-Ask the user:
+## Global Constraints
+- <Project-wide constraints, version floors, naming rules>
 
-- Does the granularity feel right? (too coarse / too fine)
-- Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
-- Should any tickets be merged or split further?
+## Review Focus
+- <Top edge cases or failure modes to verify during review>
 
-Iterate until the user approves the breakdown.
+---
 
-### 5. Publish the tickets to the configured tracker
+### Task 1: <Vertical Slice Title>
 
-Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
+**Blocked by:** None (can start immediately)
 
-- **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
-- **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking / sub-issue relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.
+**Files:**
+- Create: `exact/path/to/file`
+- Modify: `exact/path/to/existing`
+- Test: `exact/path/to/test`
 
-Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
+**Interfaces:**
+- Consumes: <exact signatures from existing modules or earlier tasks>
+- Produces: <exact function/type signatures later tasks rely on>
 
-Do NOT close or modify any parent issue.
+- [ ] **Step 1: Write the failing test**
+- [ ] **Step 2: Run test to verify it fails for the expected reason**
+- [ ] **Step 3: Implement minimal code to make the test pass**
+- [ ] **Step 4: Run test to verify it passes**
+- [ ] **Step 5: Commit**
+````
 
-<local-ticket-template>
+#### Mode B: Tracker Tickets (`.scratch/<feature-slug>/issues/<NN>-<slug>.md` or Issue Tracker)
 
-# <NN>: <Ticket title>
+Use this mode when decomposing a multi-session epic for an issue tracker (GitHub, Linear, or local `.scratch/` files):
+- **Local files**: Write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first):
+  ```markdown
+  # <NN>: <Ticket title>
 
-**What to build:** the end-to-end behavior this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
+  **What to build:** <end-to-end user-observable behavior>
+  **Blocked by:** <blocking ticket numbers/titles, or "None (can start immediately)">
+  **Status:** ready-for-agent
 
-**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
+  - [ ] Acceptance criterion 1
+  - [ ] Acceptance criterion 2
+  ```
+- **Issue tracker (GitHub / Linear)**: Publish one issue per ticket in dependency order (blockers first) with native blocking links and acceptance criteria.
 
-**Status:** ready-for-agent
+### 5. Execution Handoff
 
-- [ ] Acceptance criterion 1
-- [ ] Acceptance criterion 2
-
-</local-ticket-template>
-
-<issue-template>
-
-## Parent
-
-A reference to the parent issue on the tracker (if the source was an existing issue, otherwise omit this section).
-
-## What to build
-
-The end-to-end behavior this ticket makes work, from the user's perspective, not layer-by-layer implementation.
-
-## Acceptance criteria
-
-- [ ] Criterion 1
-- [ ] Criterion 2
-
-## Blocked by
-
-- A reference to each blocking ticket, or "None (can start immediately)".
-
-</issue-template>
-
-In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+Once `PLAN.md` (or the ticket set) is written:
+1. Ensure work runs in an isolated workspace by calling the `using-git-worktrees` skill.
+2. Execute the tasks using **`subagent-driven-development`** (recommended when subagents are available) or **`executing-plans`** (for single-session inline execution).

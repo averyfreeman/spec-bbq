@@ -34,6 +34,25 @@
 
 ---
 
+## Quick Start & Usage Guide
+
+See [**`USAGE.md`**](USAGE.md) for the complete reference covering:
+- **All 4 Go MCP Tools, 18 Skills, and 8 Companion Scripts** with invocation examples across `agy`, `codex`, and `claude`.
+- **8 Common Development Workflows** ("Brainstorm what I should do", "Brainstorm a new idea", "Complete lifecycle: Idea to PR", "Revise codebase" diagnostic triage, "Functional quality / bugfixing", "Feature completeness / brownfield migration", "Extend with new features", and "Architectural deepening").
+- **6 Deterministic Pipelines** showing how MCP tools, skills, and `.bbq/sdd/` scripts chain together via on-disk artifacts.
+- **9 Slash-Free Pipeline Shortcuts**:
+  - `bbq discover` — Backlog & roadmap discovery on an existing repo
+  - `bbq ideate <idea>` — Brainstorm, prototype, grill, and specify a new idea
+  - `bbq ship <idea>` — End-to-end lifecycle from idea to TDD worktree, dual-axis review, and PR
+  - `bbq revise` — Multi-focus diagnostic triage of an existing codebase
+  - `bbq fix <symptom>` — 4-phase root-cause debugging + RED→GREEN regression fix
+  - `bbq adopt [feature]` — Brownfield spec audit, migration, and completeness gap closure
+  - `bbq extend <feature>` — Add new capabilities respecting existing constitution, glossary, and ADRs
+  - `bbq deepen [scope]` — HTML module-deepening report, ADR, and seam-first refactoring
+  - `bbq review [base]` — Fresh verification, diff packaging, parallel Standards + Spec review, and branch finish
+
+---
+
 ## Verification & Testing
 
 Run the full Go test suite and Antigravity plugin validator:

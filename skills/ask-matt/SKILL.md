@@ -1,11 +1,31 @@
 ---
 name: ask-matt
-description: Ask which skill or flow fits your situation. Central router over the 18 consolidated skills in spec-bbq.
+description: Ask which skill or flow fits your situation, or run a slash-free pipeline shortcut (bbq discover, bbq ideate, bbq ship, bbq revise, bbq fix, bbq adopt, bbq extend, bbq deepen, bbq review). Central router over the 18 consolidated skills in spec-bbq.
 ---
 
-# `spec-bbq` Workflow Router (`ask-matt`)
+# `spec-bbq` Workflow Router & Pipeline Shortcuts (`ask-matt`)
 
 `spec-bbq` unifies **Spec Kit** (formal specifications & brownfield adoption), **Git BBQ** (Matt Pocock architecture records, deep modules, & dual-axis reviews), and **Superpowers** (strict TDD, systematic debugging, worktrees, & subagent execution) into a 6-phase lifecycle across **18 non-overlapping skills**.
+
+---
+
+## Slash-Free Pipeline Shortcuts (`bbq <shortcut>`)
+
+When the user invokes any `bbq <shortcut>` phrase in plain text (without `/forward-slash` commands), route directly to the chained pipeline below and advance automatically from skill to skill across turns, pausing **only** at explicit human decision gates (design approval, spec approval, or merge/PR confirmation):
+
+| Shortcut Phrase | Target Scenario | Chained Pipeline Sequence |
+| :--- | :--- | :--- |
+| **`bbq discover`** | "Brainstorm what I should do next" (backlog / roadmap audit) | `spec_kit_project_status` → `brownfield-adoption` (`discover` + `feature-audit`) → `improve-codebase-architecture` → prioritized 3-option roadmap via `brainstorming` |
+| **`bbq ideate <idea>`** | "Brainstorm & stress-test a new idea" | `brainstorming` (+ optional `prototype` spike) → `grilling` → `domain-modeling` (`GLOSSARY.md` + `docs/adr/`) → `spec-driven-development` (`specify`) |
+| **`bbq ship <idea>`** | "Complete lifecycle: undeveloped idea to published PR" | `brainstorming` → `grilling` → `spec-driven-development` → `to-tickets` (Mode A `PLAN.md`) → `using-git-worktrees` → `subagent-driven-development` (or `executing-plans`) + `test-driven-development` → `verification-before-completion` → `code-review` → `finishing-a-development-branch` |
+| **`bbq revise`** | "Revise codebase" (ambiguous / multi-focus diagnostic router) | `spec_kit_project_status` → `brownfield-adoption` (`discover`) → `improve-codebase-architecture` → `code-review` → routes into `bbq fix`, `bbq adopt`, `bbq extend`, or `bbq deepen` |
+| **`bbq fix <symptom>`** | "Revise existing codebase: functional quality & bugfixing" | `systematic-debugging` (+ `find-polluter.sh` if test pollution) → `test-driven-development` (failing regression test → minimal fix) → `verification-before-completion` → `code-review` |
+| **`bbq adopt [feature]`** | "Revise existing codebase: feature completeness & spec migration" | `brownfield-adoption` (`discover` → `constitution` → `validate` → `feature-audit` → `migrate-feature`) → `to-tickets` → `executing-plans` / `subagent-driven-development` → `verification-before-completion` |
+| **`bbq extend <feature>`** | "Revise existing codebase: extend with new feature(s)" | `spec_kit_project_status` → `domain-modeling` → `spec-driven-development` → `to-tickets` → `using-git-worktrees` → `subagent-driven-development` → `code-review` → `finishing-a-development-branch` |
+| **`bbq deepen [scope]`** | "Revise existing codebase: architectural deepening" | `improve-codebase-architecture` (HTML report) → `codebase-design` → `domain-modeling` (ADR) → `to-tickets` → `using-git-worktrees` → `test-driven-development` (boundary tests at seam) → `verification-before-completion` |
+| **`bbq review [base]`** | "Verify, dual-axis review, and finish current branch" | `verification-before-completion` → `review-package` → `code-review` (Standards + Spec subagents) → `finishing-a-development-branch` |
+
+---
 
 ## The 6-Phase Lifecycle: Discovery → Ship
 
@@ -21,7 +41,7 @@ description: Ask which skill or flow fits your situation. Central router over th
 
 ### Phase 3: Formal Specification & Task Slicing
 - **Formal Specification**: Use **`spec-driven-development`** to initialize or update `.specify/` constitutions, specifications (`specs/`), and plans with explicit user approval gates.
-- **Tracer-Bullet Task Slicing**: Use **`to-tickets`** to break the specification or plan into small, dependency-aware tracer-bullet tickets with explicit blocking edges and verification steps.
+- **Tracer-Bullet Task Slicing**: Use **`to-tickets`** to break the specification or plan into a task-indexed `PLAN.md` (`### Task N:` blocks consumed by `task-brief` and `task-start`) or dependency-aware issue tickets.
 
 ### Phase 4: Isolated TDD Implementation & Debugging
 - **Workspace Isolation**: Use **`using-git-worktrees`** before touching code to create or verify an isolated Git worktree (`.worktrees/`).
@@ -44,7 +64,7 @@ description: Ask which skill or flow fits your situation. Central router over th
 
 | Situation | Skill to Invoke |
 | :--- | :--- |
-| "Which skill or workflow should I use?" | `ask-matt` |
+| "Which skill or workflow should I use?" / `bbq <shortcut>` | `ask-matt` |
 | "Understand or adopt specs in an existing repo" | `brownfield-adoption` |
 | "Create or update formal `.specify/` specs" | `spec-driven-development` |
 | "Clarify domain terms, `GLOSSARY.md`, or write an ADR" | `domain-modeling` |
@@ -53,7 +73,7 @@ description: Ask which skill or flow fits your situation. Central router over th
 | "Explore a rough idea or wireframe UI options" | `brainstorming` |
 | "Build a quick throwaway spike to test a state/UI idea" | `prototype` |
 | "Stress-test a plan or design via structured interview" | `grilling` |
-| "Break a spec or plan into dependency-ordered tickets" | `to-tickets` |
+| "Break a spec or plan into `PLAN.md` tasks or issue tickets" | `to-tickets` |
 | "Set up an isolated Git worktree before coding" | `using-git-worktrees` |
 | "Implement a feature or behavior test-first" | `test-driven-development` |
 | "Diagnose a bug, test failure, or flaky test polluter" | `systematic-debugging` |

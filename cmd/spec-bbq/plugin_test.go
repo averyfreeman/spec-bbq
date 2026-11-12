@@ -294,3 +294,109 @@ func TestAgyPluginValidateIntegration(t *testing.T) {
 		t.Errorf("unexpected agy plugin validate output:\n%s", output)
 	}
 }
+
+func TestNoDisabledModelInvocationAndOpenAIYAML(t *testing.T) {
+	root := fixturePluginRoot(t)
+	skillsDir := filepath.Join(root, "skills")
+
+	for _, skill := range expectedEighteenSkills {
+		skillMD := filepath.Join(skillsDir, skill, "SKILL.md")
+		data, err := os.ReadFile(skillMD)
+		if err != nil {
+			t.Fatalf("read %s: %v", skillMD, err)
+		}
+		if strings.Contains(string(data), "disable-model-invocation: true") {
+			t.Errorf("skills/%s/SKILL.md contains disable-model-invocation: true, which blocks model-driven pipeline chaining", skill)
+		}
+
+		openaiYAML := filepath.Join(skillsDir, skill, "agents", "openai.yaml")
+		yamlData, err := os.ReadFile(openaiYAML)
+		if err != nil {
+			t.Errorf("skills/%s/agents/openai.yaml is missing: %v", skill, err)
+			continue
+		}
+		yamlStr := string(yamlData)
+		if !strings.Contains(yamlStr, "display_name:") || !strings.Contains(yamlStr, "short_description:") {
+			t.Errorf("skills/%s/agents/openai.yaml missing display_name or short_description", skill)
+		}
+		if strings.Contains(yamlStr, "allow_implicit_invocation: false") {
+			t.Errorf("skills/%s/agents/openai.yaml sets allow_implicit_invocation: false, blocking implicit model routing", skill)
+		}
+	}
+}
+
+func TestNoStaleOrBrokenSkillCrossReferences(t *testing.T) {
+	root := fixturePluginRoot(t)
+	skillsDir := filepath.Join(root, "skills")
+
+	forbiddenSubstrings := []string{
+		"../using-superpowers",
+		"requesting-code-review",
+		"superpowers:writing-plans",
+		"/setup-matt-pocock-skills",
+		".superpowers/",
+	}
+
+	err := filepath.WalkDir(skillsDir, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil || entry.IsDir() {
+			return walkErr
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		content := string(data)
+		rel, _ := filepath.Rel(root, path)
+		for _, bad := range forbiddenSubstrings {
+			if strings.Contains(content, bad) {
+				t.Errorf("%s contains stale/broken reference %q", rel, bad)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestUsageDocumentation(t *testing.T) {
+	root := fixturePluginRoot(t)
+	usagePath := filepath.Join(root, "USAGE.md")
+	data, err := os.ReadFile(usagePath)
+	if err != nil {
+		t.Fatalf("read USAGE.md: %v", err)
+	}
+	content := string(data)
+
+	requiredTokens := []string{
+		"spec_kit_plugin_info",
+		"spec_kit_check_environment",
+		"spec_kit_project_status",
+		"spec_kit_workflow_source",
+		"task-brief",
+		"review-package",
+		"sdd-workspace",
+		"sdd-repo",
+		"task-start",
+		"task-done",
+		"find-polluter.sh",
+		"start-server.sh",
+		"Workflows",
+		"Pipelines",
+		"Shortcuts",
+		"bbq discover",
+		"bbq ideate",
+		"bbq ship",
+		"bbq fix",
+		"bbq adopt",
+		"bbq extend",
+		"bbq deepen",
+	}
+	requiredTokens = append(requiredTokens, expectedEighteenSkills...)
+
+	for _, token := range requiredTokens {
+		if !strings.Contains(content, token) {
+			t.Errorf("USAGE.md is missing required reference %q", token)
+		}
+	}
+}

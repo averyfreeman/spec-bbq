@@ -1,0 +1,3 @@
+interface:
+  display_name: "Brownfield Adoption"
+  short_description: "Read-only scan, convention extraction, and Spec Kit adoption for existing repos"

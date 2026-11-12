@@ -6,9 +6,9 @@
   "description": "Unified engineering lifecycle: Spec Kit formal specs, Matt Pocock architecture records, and Superpowers TDD discipline.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
-    "Scan this legacy repository with brownfield adoption.",
-    "Let's design and grill a new feature architecture.",
-    "Implement the next feature ticket using strict TDD."
+    "bbq discover: scan this codebase and recommend what we should build or improve next",
+    "bbq ship: take a new feature idea from brainstorming and spec to TDD implementation and PR",
+    "bbq revise: diagnose this existing codebase across quality, completeness, and architecture"
   ],
   "category": "Developer Tools",
   "keywords": [
@@ -42,9 +42,9 @@
           "Interactive"
         ],
         "defaultPrompt": [
-          "Help me adopt spec-driven development in this codebase.",
-          "Explore and stress-test a new feature design.",
-          "Execute implementation with isolated TDD worktrees."
+          "bbq discover: scan this codebase and recommend what we should build or improve next",
+          "bbq ship: take a new feature idea from brainstorming and spec to TDD implementation and PR",
+          "bbq revise: diagnose this existing codebase across quality, completeness, and architecture"
         ],
         "brandColor": "#E05A47"
       }
