@@ -60,22 +60,22 @@
 - Consumes: Manifest templates and asset formats from `DEVELOPER_PLUGINS.md`.
 - Produces: Initialized Git repository with first-class manifest discovery for Antigravity, Codex, and Claude Code.
 
-- [ ] **Step 1: Run `agy plugin validate` before scaffolding to observe failure**
+- [x] **Step 1: Run `agy plugin validate` before scaffolding to observe failure**
   Run: `agy plugin validate /home/avery/build/projects/averyfreeman/spec-bbq`
   Expected: FAIL with `no plugin.json found`
 
-- [ ] **Step 2: Initialize git repo, generate assets, and create manifests**
+- [x] **Step 2: Initialize git repo, generate assets, and create manifests**
   - Run `git init -b main` in `/home/avery/build/projects/averyfreeman/spec-bbq`.
   - Create `assets/logo.png` (square PNG >= 128x128) and `assets/logo.svg`.
   - Write `plugin.json`, `.antigravity-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, and `.agents/plugins/marketplace.json` with `name: "spec-bbq"` and `version: "0.5.0"`.
   - Write `mcp.json` and `mcp_config.json` declaring the `spec-bbq` Go MCP server.
   - Write `.gitignore`, `LICENSE`, and `README.md`.
 
-- [ ] **Step 3: Run validation to verify manifests pass**
+- [x] **Step 3: Run validation to verify manifests pass**
   Run: `agy plugin validate /home/avery/build/projects/averyfreeman/spec-bbq`
   Expected: PASS with `✔ Validation passed`
 
-- [ ] **Step 4: Commit manifest scaffolding**
+- [x] **Step 4: Commit manifest scaffolding**
   ```bash
   git -C /home/avery/build/projects/averyfreeman/spec-bbq add .
   git -C /home/avery/build/projects/averyfreeman/spec-bbq commit -m "feat: initialize spec-bbq v0.5.0 multi-harness manifests and assets"
@@ -103,20 +103,20 @@
 - Consumes: Source files and upstream submodules from `/home/avery/build/for-agents/spec-driven/spec-kit-codex-plugin/plugins/spec-kit-codex`.
 - Produces: Go MCP server `./cmd/spec-bbq` providing 4 read-only tools (`spec_kit_plugin_info`, `spec_kit_check_environment`, `spec_kit_project_status`, `spec_kit_workflow_source`).
 
-- [ ] **Step 1: Verify absence of Go MCP entry point**
+- [x] **Step 1: Verify absence of Go MCP entry point**
   Run: `test -f /home/avery/build/projects/averyfreeman/spec-bbq/cmd/spec-bbq/main.go`
   Expected: FAIL (exit code 1)
 
-- [ ] **Step 2: Copy Go source, Python lockfiles, and upstream submodules**
+- [x] **Step 2: Copy Go source, Python lockfiles, and upstream submodules**
   - Copy `go.mod`, `go.sum`, `pyproject.toml`, `uv.lock`, and `upstream-pins.json`, updating module name to `github.com/averyfreeman/spec-bbq` and version to `0.5.0`.
   - Copy `upstream/spec-kit-official` and `upstream/spec-kit-brownfield` and configure `.gitmodules`.
   - Copy `main.go`, `tools.go`, `compatibility.go`, and `tools_test.go` into `cmd/spec-bbq/`, updating server identity to `spec-bbq` (`v0.5.0`).
 
-- [ ] **Step 3: Run Go unit tests for the MCP server**
+- [x] **Step 3: Run Go unit tests for the MCP server**
   Run: `cd /home/avery/build/projects/averyfreeman/spec-bbq && go test -v ./cmd/spec-bbq -run "TestProjectRoot|TestWorkflow|TestPinnedBrownfield"`
   Expected: PASS
 
-- [ ] **Step 4: Commit Go MCP server and upstream workflows**
+- [x] **Step 4: Commit Go MCP server and upstream workflows**
   ```bash
   git -C /home/avery/build/projects/averyfreeman/spec-bbq add go.mod go.sum pyproject.toml uv.lock upstream-pins.json .gitmodules upstream cmd/spec-bbq
   git -C /home/avery/build/projects/averyfreeman/spec-bbq commit -m "feat: integrate spec-bbq Go MCP server and locked Spec Kit runtime"
@@ -151,11 +151,11 @@
 - Consumes: Skills and scripts from `spec-kit-codex`, `git-bbq-matt-skills`, and `superpowers`.
 - Produces: Exactly 18 elite, non-overlapping skills under `skills/<name>/SKILL.md`, each < 20,000 bytes, with executable companion scripts.
 
-- [ ] **Step 1: Verify skills folder is empty**
+- [x] **Step 1: Verify skills folder is empty**
   Run: `test ! -d /home/avery/build/projects/averyfreeman/spec-bbq/skills`
   Expected: PASS (does not exist yet)
 
-- [ ] **Step 2: Port, merge, and adapt the 18 curated skills and their modular scripts**
+- [x] **Step 2: Port, merge, and adapt the 18 curated skills and their modular scripts**
   - Copy the 2 Spec Kit skills (`brownfield-adoption`, `spec-driven-development`).
   - Copy and enrich the 8 Git BBQ core skills (`ask-matt`, `domain-modeling`, `codebase-design`, `improve-codebase-architecture`, `prototype`, `grilling`, `to-tickets`, `code-review`).
   - Copy and adapt the 8 Superpowers core skills (`brainstorming`, `using-git-worktrees`, `test-driven-development`, `systematic-debugging`, `subagent-driven-development`, `executing-plans`, `verification-before-completion`, `finishing-a-development-branch`) and their companion scripts (`task-brief`, `review-package`, `sdd-workspace`, `sdd-repo`, `task-start`, `task-done`, `find-polluter.sh`, `server.cjs`).
@@ -164,11 +164,11 @@
   - Update `sdd-workspace` default scratch path to `.bbq/sdd`.
   - Ensure `chmod +x` on all companion scripts.
 
-- [ ] **Step 3: Verify skill count and script executability**
+- [x] **Step 3: Verify skill count and script executability**
   Run: `find /home/avery/build/projects/averyfreeman/spec-bbq/skills -mindepth 1 -maxdepth 1 -type d | wc -l && bash /home/avery/build/projects/averyfreeman/spec-bbq/skills/subagent-driven-development/scripts/task-brief 2>&1 | grep -q "usage"`
   Expected: `18` skills and usage output confirmed.
 
-- [ ] **Step 4: Commit the 18 consolidated skills and scripts**
+- [x] **Step 4: Commit the 18 consolidated skills and scripts**
   ```bash
   git -C /home/avery/build/projects/averyfreeman/spec-bbq add skills/ references/
   git -C /home/avery/build/projects/averyfreeman/spec-bbq commit -m "feat: port and consolidate 18 elite skills and companion scripts"
@@ -193,15 +193,15 @@
   6. Live stdio MCP server initialization, tool listing, and read-only execution.
   7. Live `agy plugin validate` execution.
 
-- [ ] **Step 1: Write `plugin_test.go` and update `tools_test.go` for `spec-bbq`**
+- [x] **Step 1: Write `plugin_test.go` and update `tools_test.go` for `spec-bbq`**
   - Update `tools_test.go` to check for `name: "spec-bbq"`, `version: "0.5.0"`, and `./cmd/spec-bbq`.
   - Write `plugin_test.go` in Go testing all 7 verification axes above.
 
-- [ ] **Step 2: Run full Go test suite and `agy plugin validate`**
+- [x] **Step 2: Run full Go test suite and `agy plugin validate`**
   Run: `cd /home/avery/build/projects/averyfreeman/spec-bbq && go test -v ./... && agy plugin validate /home/avery/build/projects/averyfreeman/spec-bbq`
   Expected: All Go tests PASS and `agy plugin validate` reports `✔ Validation passed`.
 
-- [ ] **Step 3: Commit Go test suite**
+- [x] **Step 3: Commit Go test suite**
   ```bash
   git -C /home/avery/build/projects/averyfreeman/spec-bbq add cmd/spec-bbq/
   git -C /home/avery/build/projects/averyfreeman/spec-bbq commit -m "test: add comprehensive Go verification suite for manifests, skills, scripts, and MCP"
@@ -221,14 +221,14 @@
 - Consumes: Validated `/home/avery/build/projects/averyfreeman/spec-bbq` repository.
 - Produces: Active `spec-bbq` plugin in Antigravity with 18 skills and 1 MCP server, replacing the 3 redundant plugins.
 
-- [ ] **Step 1: Inspect active plugins before switch**
+- [x] **Step 1: Inspect active plugins before switch**
   Run: `agy plugin list`
   Expected: Shows `git-bbq`, `spec-kit-codex`, and `superpowers` separately.
 
-- [ ] **Step 2: Replace symlinks in `~/.gemini/config/plugins/`**
+- [x] **Step 2: Replace symlinks in `~/.gemini/config/plugins/`**
   - Remove `git-bbq`, `spec-kit-codex`, and `superpowers` from `~/.gemini/config/plugins/`.
   - Symlink `ln -s /home/avery/build/projects/averyfreeman/spec-bbq ~/.gemini/config/plugins/spec-bbq`.
 
-- [ ] **Step 3: Validate and list active plugins**
+- [x] **Step 3: Validate and list active plugins**
   Run: `agy plugin validate ~/.gemini/config/plugins/spec-bbq && agy plugin list`
   Expected: `spec-bbq` passes validation with 18 skills and 1 MCP server (`spec-bbq`), with zero duplicate plugins loaded.
