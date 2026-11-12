@@ -1,3 +1,5 @@
 interface:
   display_name: "Ask Matt (Workflow Router)"
   short_description: "Route work across the 18 skills and 7 slash-free pipelines in spec-bbq"
+policy:
+  allow_implicit_invocation: true

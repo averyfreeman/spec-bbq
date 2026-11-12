@@ -1,3 +1,5 @@
 interface:
   display_name: "Brownfield Adoption"
   short_description: "Read-only scan, convention extraction, and Spec Kit adoption for existing repos"
+policy:
+  allow_implicit_invocation: true

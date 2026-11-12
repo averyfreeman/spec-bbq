@@ -1,3 +1,5 @@
 interface:
   display_name: "Improve Codebase Architecture"
   short_description: "Scan for shallow modules, render a visual HTML deepening report, and design deep seams"
+policy:
+  allow_implicit_invocation: true

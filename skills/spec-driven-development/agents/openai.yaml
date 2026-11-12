@@ -1,3 +1,5 @@
 interface:
   display_name: "Spec-Driven Development"
   short_description: "Clarify, specify, plan, implement, and verify changes with GitHub Spec Kit"
+policy:
+  allow_implicit_invocation: true
