@@ -115,12 +115,25 @@ func readMinimumSpecKitVersion(path string) (string, error) {
 }
 
 func parseSemanticVersion(value string) (semanticVersion, error) {
+	// Strip PEP 440 / SemVer pre-release or dev suffixes (e.g. "1.4.10.dev0", "1.4.10-rc1")
 	parts := strings.Split(value, ".")
-	if len(parts) != 3 {
+	if len(parts) < 3 {
 		return semanticVersion{}, fmt.Errorf("unsupported version format %q; expected numeric major.minor.patch", value)
+	}
+	if len(parts) > 3 {
+		extra := parts[3]
+		if !strings.HasPrefix(extra, "dev") && !strings.HasPrefix(extra, "post") && !strings.HasPrefix(extra, "a") && !strings.HasPrefix(extra, "b") && !strings.HasPrefix(extra, "rc") {
+			return semanticVersion{}, fmt.Errorf("unsupported version format %q; expected numeric major.minor.patch", value)
+		}
+		parts = parts[:3]
 	}
 	components := [3]int{}
 	for i, part := range parts {
+		if i == 2 {
+			if idx := strings.IndexAny(part, "-+"); idx != -1 {
+				part = part[:idx]
+			}
+		}
 		parsed, err := strconv.Atoi(part)
 		if err != nil || parsed < 0 {
 			return semanticVersion{}, fmt.Errorf("unsupported version format %q; expected numeric major.minor.patch", value)
