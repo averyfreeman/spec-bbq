@@ -1,5 +1,10 @@
 # `spec-bbq` Changelog
 
+## v0.5.2
+
+- Pin official Spec Kit to `1.5.1.dev0` and retain Brownfield Bootstrap `v1.0.0`.
+- Refresh the locked Specify CLI runner and document recursive checkout.
+
 ## v0.5.0 — Phase 2: Usage Guide, Chained Pipelines, Slash-Free Shortcuts & Cross-Skill Alignment (2026-11-12)
 
 ### 1. Comprehensive `USAGE.md` & `README.md` Documentation

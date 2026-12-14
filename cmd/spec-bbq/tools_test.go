@@ -35,7 +35,7 @@ func TestPinnedManifestsAndSubmodules(t *testing.T) {
 	if err := readJSON(filepath.Join(pluginRoot, "plugin.json"), &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Name != "spec-bbq" || manifest.Version != "0.5.1" {
+	if manifest.Name != "spec-bbq" || manifest.Version != "0.5.2" {
 		t.Fatalf("unexpected plugin identity: %+v", manifest)
 	}
 	var presentation struct {
@@ -198,7 +198,7 @@ func TestWorkflowNamesAndSourceAllowlist(t *testing.T) {
 
 func TestPinnedBrownfieldVersionCompatibility(t *testing.T) {
 	compatibility := inspectCompatibility(fixturePluginRoot(t))
-	if !compatibility.CompatibilityKnown || !compatibility.BrownfieldCompatible || compatibility.SpecKitVersion != "1.4.10.dev0" || compatibility.BrownfieldMinimum != "0.4.0" {
+	if !compatibility.CompatibilityKnown || !compatibility.BrownfieldCompatible || compatibility.SpecKitVersion != "1.5.1.dev0" || compatibility.BrownfieldMinimum != "0.4.0" {
 		t.Fatalf("unexpected Brownfield compatibility result: %+v", compatibility)
 	}
 	current, err := parseSemanticVersion("0.3.9")
@@ -292,7 +292,7 @@ func TestStdioMCPInitializeListAndCalls(t *testing.T) {
 	}
 	var info pluginInfo
 	decodeStructured(t, infoResult.StructuredContent, &info)
-	if info.Name != "spec-bbq" || info.Version != "0.5.1" || info.UpstreamPins["spec-kit-official"].Ref != "main" || !strings.Contains(info.InitCommand, "--locked") || !info.VersionCompatibilityKnown || !info.BrownfieldCompatible {
+	if info.Name != "spec-bbq" || info.Version != "0.5.2" || info.UpstreamPins["spec-kit-official"].Ref != "main" || !strings.Contains(info.InitCommand, "--locked") || !info.VersionCompatibilityKnown || !info.BrownfieldCompatible {
 		t.Fatalf("unexpected plugin info: %+v", info)
 	}
 

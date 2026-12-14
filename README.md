@@ -1,6 +1,6 @@
 # `spec-bbq` — Unified Developer Lifecycle Plugin
 
-**`spec-bbq`** (`v0.5.0`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** that consolidates the best capabilities of **`spec-kit-codex`**, **`git-bbq`**, and **`superpowers`** into a single, zero-bloat developer suite for **Antigravity CLI (`agy`)**, **OpenAI Codex CLI (`codex`)**, and **Claude Code**.
+**`spec-bbq`** (`v0.5.2`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** that consolidates the best capabilities of **`spec-kit-codex`**, **`git-bbq`**, and **`superpowers`** into a single, zero-bloat developer suite for **Antigravity CLI (`agy`)**, **OpenAI Codex CLI (`codex`)**, and **Claude Code**.
 
 ---
 
@@ -35,6 +35,12 @@
 ---
 
 ## Quick Start & Usage Guide
+
+Clone the tagged release with both required upstream submodules.
+
+```bash
+git clone --recurse-submodules --branch v0.5.2 https://github.com/averyfreeman/spec-bbq.git
+```
 
 See [**`USAGE.md`**](USAGE.md) for the complete reference covering:
 - **All 4 Go MCP Tools, 18 Skills, and 8 Companion Scripts** with invocation examples across `agy`, `codex`, and `claude`.

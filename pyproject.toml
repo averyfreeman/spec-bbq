@@ -3,7 +3,7 @@ name = "spec-kit-codex-runtime"
 version = "0.1.0"
 description = "Locked runtime environment for the pinned Spec Kit CLI used by spec-bbq."
 requires-python = ">=3.11"
-dependencies = ["specify-cli==1.3.2"]
+dependencies = ["specify-cli"]
 
 [tool.uv]
 package = false
