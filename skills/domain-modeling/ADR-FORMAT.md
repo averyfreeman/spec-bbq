@@ -1,54 +1,29 @@
-<document>
-<section><title>ADR Format</title>
-<p>ADRs live in <code>docs/adr/</code> and use sequential numbering: <code>0001-slug.md</code>, <code>0002-slug.md</code>, etc.</p>
-<p>Create the <code>docs/adr/</code> directory lazily: only when the first ADR is needed.</p>
-<section><title>Template</title>
-<code lang="md"><![CDATA[# {Short title of the decision}
+<document id="adr-format">
+  <overview>Store ADRs in docs/adr/ using sequential numbering (0001-slug.md, 0002-slug.md). Create docs/adr/ lazily when the first ADR is needed. To number a new ADR, scan docs/adr/ for the highest number and add one.</overview>
 
-{1-3 sentences: what's the context, what did we decide, and why.}
-]]></code><p>That's it. An ADR can be a single paragraph. The value is in recording <em>that</em> a decision was made and <em>why</em>, not in filling out sections.</p>
-</section>
-<section><title>Optional sections</title>
-<p>Only include these when they add genuine value. Most ADRs won't need them.</p>
-<list><item><strong>Status</strong> frontmatter (<code>proposed | accepted | deprecated | superseded by ADR-NNNN</code>): useful when decisions are revisited
-</item>
-<item><strong>Considered Options</strong>: only when the rejected alternatives are worth remembering
-</item>
-<item><strong>Consequences</strong>: only when non-obvious downstream effects need to be called out
-</item>
-</list>
-</section>
-<section><title>Numbering</title>
-<p>Scan <code>docs/adr/</code> for the highest existing number and increment by one.</p>
-</section>
-<section><title>When to offer an ADR</title>
-<p>All three of these must be true:</p>
-<steps><item><strong>Hard to reverse</strong>: the cost of changing your mind later is meaningful
-</item>
-<item><strong>Surprising without context</strong>: a future reader will look at the code and wonder "why on earth did they do it this way?"
-</item>
-<item><strong>The result of a real trade-off</strong>: there were genuine alternatives and you picked one for specific reasons
-</item>
-</steps>
-<p>If a decision is easy to reverse, skip it: you'll just reverse it. If it's not surprising, nobody will wonder why. If there was no real alternative, there's nothing to record beyond "we did the obvious thing."</p>
-<section><title>What qualifies</title>
-<list><item><strong>Architectural shape.</strong> "We're using a monorepo." "The write model is event-sourced, the read model is projected into Postgres."
-</item>
-<item><strong>Integration patterns between contexts.</strong> "Ordering and Billing communicate via domain events, not synchronous HTTP."
-</item>
-<item><strong>Technology choices that carry lock-in.</strong> Database, message bus, auth provider, deployment target. Not every library: just the ones that would take a quarter to swap out.
-</item>
-<item><strong>Boundary and scope decisions.</strong> "Customer data is owned by the Customer context; other contexts reference it by ID only." The explicit no-s are as valuable as the yes-s.
-</item>
-<item><strong>Deliberate deviations from the obvious path.</strong> "We're using manual SQL instead of an ORM because X." Anything where a reasonable reader would assume the opposite. These stop the next engineer from "fixing" something that was deliberate.
-</item>
-<item><strong>Constraints not visible in the code.</strong> "We can't use AWS because of compliance requirements." "Response times must be under 200ms because of the partner API contract."
-</item>
-<item><strong>Rejected alternatives when the rejection is non-obvious.</strong> If you considered GraphQL and picked REST for subtle reasons, record it; otherwise someone will suggest GraphQL again in six months.
-</item>
-</list>
+  <template lang="md" note="An ADR can be one paragraph recording what you decided and why."><![CDATA[# {Short title of the decision}
 
-</section>
-</section>
-</section>
+{1-3 sentences: what's the context, what did we decide, and why.}]]></template>
+
+  <optional-sections note="Include only when they add real value. Most ADRs need none.">
+    <section name="Status">Frontmatter (proposed | accepted | deprecated | superseded by ADR-NNNN) for decisions that get revisited.</section>
+    <section name="Considered Options">Only when rejected alternatives are worth remembering.</section>
+    <section name="Consequences">Only when non-obvious downstream effects need calling out.</section>
+  </optional-sections>
+
+  <criteria rule="Offer an ADR only when all three hold. Skip easy-to-reverse, obvious, or single-option decisions.">
+    <criterion n="1" name="Hard to reverse">Changing your mind later carries meaningful cost.</criterion>
+    <criterion n="2" name="Surprising without context">A future reader will look at the code and wonder why you did it this way.</criterion>
+    <criterion n="3" name="Real trade-off">You picked one of several genuine alternatives for specific reasons.</criterion>
+  </criteria>
+
+  <qualifies>
+    <item name="Architectural shape">"We're using a monorepo." "The write model is event-sourced, the read model is projected into Postgres."</item>
+    <item name="Context integration">"Ordering and Billing communicate via domain events, not synchronous HTTP."</item>
+    <item name="Lock-in technology">Database, message bus, auth provider, or deployment target that would take a quarter to swap out.</item>
+    <item name="Boundary and scope">"Customer data is owned by the Customer context. Other contexts reference it by ID only." Explicit nos matter as much as yeses.</item>
+    <item name="Deliberate deviations">"We're using manual SQL instead of an ORM because X." Stops the next engineer from "fixing" an intentional choice.</item>
+    <item name="Invisible constraints">"We can't use AWS because of compliance requirements." "Response times must stay under 200ms per the partner API contract."</item>
+    <item name="Non-obvious rejections">If you chose REST over GraphQL for subtle reasons, record why so no one proposes GraphQL again in six months.</item>
+  </qualifies>
 </document>

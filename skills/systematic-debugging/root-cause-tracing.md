@@ -1,124 +1,62 @@
-<document>
-<section><title>Root Cause Tracing</title>
-<section><title>Overview</title>
-<p>Bugs often manifest deep in the call stack (git init in wrong directory, file created in wrong location, database opened with wrong path). Your instinct is to fix where the error appears, but that's treating a symptom.</p>
-<p><strong>Core principle:</strong> Trace backward through the call chain until you find the original trigger, then fix at the source.</p>
-</section>
-<section><title>When to use</title>
-<code lang="dot"><![CDATA[digraph when_to_use {
+<document id="root-cause-tracing">
+<overview>
+<p>Bugs often appear deep in the call stack (git init in the wrong directory, file created in the wrong location, database opened with the wrong path). Fixing where the error appears only treats a symptom. Trace backward through the call chain to the original trigger, then fix at the source.</p>
+</overview>
+<when-to-use>
+<dot><![CDATA[digraph when_to_use {
     "Bug appears deep in stack?" [shape=diamond];
     "Can trace backwards?" [shape=diamond];
     "Fix at symptom point" [shape=box];
     "Trace to original trigger" [shape=box];
     "BETTER: Also add defense-in-depth" [shape=box];
-
     "Bug appears deep in stack?" -> "Can trace backwards?" [label="yes"];
     "Can trace backwards?" -> "Trace to original trigger" [label="yes"];
     "Can trace backwards?" -> "Fix at symptom point" [label="no - dead end"];
     "Trace to original trigger" -> "BETTER: Also add defense-in-depth";
-}
-]]></code><p><strong>Use when:</strong></p>
-<list><item>Error happens deep in execution (not at entry point)
-</item>
-<item>Stack trace shows long call chain
-</item>
-<item>Unclear where invalid data originated
-</item>
-<item>Need to find which test/code triggers the problem
-</item>
-</list>
-</section>
-<section><title>The Tracing Process</title>
-<section><title>1. Observe the Symptom</title>
-<code><![CDATA[Error: git init failed in ~/project/packages/core
-]]></code></section>
-<section><title>2. Find Immediate Cause</title>
-<p><strong>What code directly causes this?</strong></p>
-<code lang="typescript"><![CDATA[await execFileAsync('git', ['init'], { cwd: projectDir });
-]]></code></section>
-<section><title>3. Ask: What Called This?</title>
-<code lang="typescript"><![CDATA[WorktreeManager.createSessionWorktree(projectDir, sessionId)
+}]]></dot>
+<p>Use when errors occur deep in execution, stack traces are long, invalid data origins are unclear, or you need to find which test or caller triggers a problem.</p>
+</when-to-use>
+<process>
+<step n="1" name="Observe symptom">
+<src><![CDATA[Error: git init failed in ~/project/packages/core]]></src>
+</step>
+<step n="2" name="Find immediate cause">
+<src lang="ts"><![CDATA[await execFileAsync('git', ['init'], { cwd: projectDir });]]></src>
+</step>
+<step n="3" name="Ask what called this">
+<src lang="ts"><![CDATA[WorktreeManager.createSessionWorktree(projectDir, sessionId)
   → called by Session.initializeWorkspace()
   → called by Session.create()
-  → called by test at Project.create()
-]]></code></section>
-<section><title>4. Keep Tracing Up</title>
-<p><strong>What value was passed?</strong></p>
-<list><item><code>projectDir = ''</code> (empty string!)
-</item>
-<item>Empty string as <code>cwd</code> resolves to <code>process.cwd()</code>
-</item>
-<item>That's the source code directory!
-</item>
-</list>
-</section>
-<section><title>5. Find Original Trigger</title>
-<p><strong>Where did empty string come from?</strong></p>
-<code lang="typescript"><![CDATA[const context = setupCoreTest(); // Returns { tempDir: '' }
-Project.create('name', context.tempDir); // Accessed before beforeEach!
-]]></code></section>
-</section>
-<section><title>Adding Stack Traces</title>
-<p>When you can't trace manually, add instrumentation:</p>
-<code lang="typescript"><![CDATA[// Before the problematic operation
-async function gitInit(directory: string) {
+  → called by test at Project.create()]]></src>
+</step>
+<step n="4" name="Keep tracing up">projectDir was '' (empty string). An empty cwd resolves to process.cwd(), the source code directory.</step>
+<step n="5" name="Find original trigger">
+<src lang="ts"><![CDATA[const context = setupCoreTest(); // Returns { tempDir: '' }
+Project.create('name', context.tempDir); // Accessed before beforeEach!]]></src>
+</step>
+</process>
+<stack-traces>
+<p>When manual tracing fails, instrument before the failing operation:</p>
+<src lang="ts"><![CDATA[async function gitInit(directory: string) {
   const stack = new Error().stack;
-  console.error('DEBUG git init:', {
-    directory,
-    cwd: process.cwd(),
-    nodeEnv: process.env.NODE_ENV,
-    stack,
-  });
-
+  console.error('DEBUG git init:', { directory, cwd: process.cwd(), nodeEnv: process.env.NODE_ENV, stack });
   await execFileAsync('git', ['init'], { cwd: directory });
-}
-]]></code><p><strong>Critical:</strong> Use <code>console.error()</code> in tests (not logger - may not show)</p>
-<p><strong>Run and capture:</strong></p>
-<code lang="bash"><![CDATA[npm test 2>&1 | grep 'DEBUG git init'
-]]></code><p><strong>Analyze stack traces:</strong></p>
-<list><item>Look for test file names
-</item>
-<item>Find the line number triggering the call
-</item>
-<item>Identify the pattern (same test? same parameter?)
-</item>
-</list>
-</section>
-<section><title>Finding Which Test Causes Pollution</title>
-<p>If something appears during tests but you don't know which test:</p>
-<p>Use the bisection script <code>find-polluter.sh</code> in this directory:</p>
-<code lang="bash"><![CDATA[bash ./find-polluter.sh '.git' 'src/**/*.test.ts'
-]]></code><p>Runs tests one-by-one, stops at first polluter. See script for usage.</p>
-</section>
-<section><title>Real Example: Empty projectDir</title>
-<p><strong>Symptom:</strong> <code>.git</code> created in <code>packages/core/</code> (source code)</p>
-<p><strong>Trace chain:</strong></p>
-<steps><item><code>git init</code> runs in <code>process.cwd()</code> ← empty cwd parameter
-</item>
-<item>WorktreeManager called with empty projectDir
-</item>
-<item>Session.create() passed empty string
-</item>
-<item>Test accessed <code>context.tempDir</code> before beforeEach
-</item>
-<item>setupCoreTest() returns <code>{ tempDir: '' }</code> initially
-</item>
-</steps>
-<p><strong>Root cause:</strong> Top-level variable initialization accessing empty value</p>
-<p><strong>Fix:</strong> Made tempDir a getter that throws if accessed before beforeEach</p>
-<p><strong>Also added defense-in-depth:</strong></p>
-<list><item>Layer 1: Project.create() validates directory
-</item>
-<item>Layer 2: WorkspaceManager validates not empty
-</item>
-<item>Layer 3: NODE_ENV guard refuses git init outside tmpdir
-</item>
-<item>Layer 4: Stack trace logging before git init
-</item>
-</list>
-</section>
-<section><title>Key Principle</title>
-<code lang="dot"><![CDATA[digraph principle {
+}]]></src>
+<p>Use console.error() in tests because logger output may be suppressed.</p>
+<src lang="bash"><![CDATA[npm test 2>&1 | grep 'DEBUG git init']]></src>
+<p>Inspect stack traces for test file names, triggering line numbers, and repeated tests or parameters.</p>
+</stack-traces>
+<find-polluter>
+<p>When an artifact appears during tests from an unknown test, run find-polluter.sh in this directory:</p>
+<src lang="bash"><![CDATA[bash ./find-polluter.sh '.git' 'src/**/*.test.ts']]></src>
+<p>It runs tests one by one and stops at the first polluter. See the script for usage.</p>
+</find-polluter>
+<example title="Empty projectDir">
+<p>Symptom: .git created in packages/core/. Trace: git init ran in process.cwd() from empty cwd, WorktreeManager got empty projectDir, Session.create() passed empty string, test read context.tempDir before beforeEach, and setupCoreTest() returned { tempDir: '' } initially.</p>
+<p>Root cause: top-level initialization read an empty value. Fix: made tempDir a getter that throws if read before beforeEach. Defense-in-depth added: Layer 1 Project.create() validates directory, Layer 2 WorkspaceManager validates non-empty, Layer 3 NODE_ENV guard refuses git init outside tmpdir, Layer 4 stack trace logging before git init.</p>
+</example>
+<principle>
+<dot><![CDATA[digraph principle {
     "Found immediate cause" [shape=ellipse];
     "Can trace one level up?" [shape=diamond];
     "Trace backwards" [shape=box];
@@ -127,7 +65,6 @@ async function gitInit(directory: string) {
     "Add validation at each layer" [shape=box];
     "Bug impossible" [shape=doublecircle];
     "NEVER fix just the symptom" [shape=octagon, style=filled, fillcolor=red, fontcolor=white];
-
     "Found immediate cause" -> "Can trace one level up?";
     "Can trace one level up?" -> "Trace backwards" [label="yes"];
     "Can trace one level up?" -> "NEVER fix just the symptom" [label="no"];
@@ -136,27 +73,14 @@ async function gitInit(directory: string) {
     "Is this the source?" -> "Fix at source" [label="yes"];
     "Fix at source" -> "Add validation at each layer";
     "Add validation at each layer" -> "Bug impossible";
-}
-]]></code><p><strong>NEVER fix just where the error appears.</strong> Trace back to find the original trigger.</p>
-</section>
-<section><title>Stack Trace Tips</title>
-<p><strong>In tests:</strong> Use <code>console.error()</code> not logger - logger may be suppressed
-<strong>Before operation:</strong> Log before the dangerous operation, not after it fails
-<strong>Include context:</strong> Directory, cwd, environment variables, timestamps
-<strong>Capture stack:</strong> <code>new Error().stack</code> shows complete call chain</p>
-</section>
-<section><title>Real-World Impact</title>
-<p>From debugging session (2025-10-03):</p>
-<list><item>Found root cause through 5-level trace
-</item>
-<item>Fixed at source (getter validation)
-</item>
-<item>Added 4 layers of defense
-</item>
-<item>1847 tests passed, zero pollution
-</item>
-</list>
-
-</section>
-</section>
+}]]></dot>
+<p>Never fix only where the error appears. Trace back to the original trigger.</p>
+</principle>
+<tips>
+<tip topic="Tests">Use console.error(), not logger, which may be suppressed.</tip>
+<tip topic="Timing">Log before the dangerous operation, not after failure.</tip>
+<tip topic="Context">Include directory, cwd, environment variables, and timestamps.</tip>
+<tip topic="Stack">Use new Error().stack for the complete call chain.</tip>
+</tips>
+<impact date="2025-10-03">Found root cause through a 5-level trace, fixed at the source with getter validation, added 4 defense layers, and passed 1847 tests with zero pollution.</impact>
 </document>

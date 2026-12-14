@@ -1,75 +1,41 @@
-<document>
-<section><title>Phase boundaries</title>
-<p>A <strong>phase</strong> is a chunk of work inside a session: the grilling, the implementation, the QA. The definition is fuzzy on purpose: a phase ends when you think <em>"ok, we're done with that"</em>.</p>
-<p>The <strong>phase boundary</strong> is the gap between two phases, and it is the only place this decision belongs. Mid-phase there is no decision to make: continue, or split the work that's left into subagents. Compacting mid-phase makes the agent lose the thread.</p>
-<section><title>The five options</title>
-<table><thead><tr><th>Option</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody><tr><td><strong>Continue</strong></td>
-<td>Stay in the session. No context switch at all.</td>
-</tr>
-<tr><td><strong><code>/clear</code></strong></td>
-<td>Empty the context window and start from nothing.</td>
-</tr>
-<tr><td><strong><code>/handoff</code></strong></td>
-<td>Write a portable markdown file and seed a session anywhere with it.</td>
-</tr>
-<tr><td><strong>Subagent</strong></td>
-<td>Send the task to its own context window and get a report back.</td>
-</tr>
-<tr><td><strong><code>/compact</code></strong></td>
-<td>Compress this context and seed a fresh session with the summary.</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section><title>The tree</title>
-<p>Work top to bottom at the boundary. The first <strong>yes</strong> wins.</p>
-<p><strong>1. Can you continue in this session?</strong> Two things make the answer yes: the next phase needs this phase as a <strong>primary source</strong>, or you have enough <link href="https://www.aihero.dev/ai-coding-dictionary/smart-zone">smart zone</link> left (~150k tokens) for the next phase to fit. Grilling → implementation is the standard yes: the implementation wants the reasoning verbatim, not a summary of it. Continue costs nothing and loses nothing, so rule it out before anything else.</p>
-<p><strong>2. Is the context irrelevant to what comes next?</strong> Is everything in this session (the exploration, the decisions, the dead ends) disposable? If so, <strong><code>/clear</code></strong>. It is the cheapest move on the board: it takes no time and hands back the whole window. <code>/clear</code> also isn't terminal: the old session stays resumable.</p>
-<p>The cost of getting this wrong is one-way. Clear a <em>relevant</em> context and you lose the <strong>why</strong> behind what you built, and no amount of reading the diff back gets it returned.</p>
-<p><strong>3. Do you need to hand off?</strong> <code>/handoff</code> is narrow. You need it only when you are:</p>
-<list><item>swapping to a <strong>new harness</strong> (Claude → Codex),
-</item>
-<item>moving to a <strong>new directory</strong> or repo,
-</item>
-<item>sending the work to a <strong>colleague</strong>,
-</item>
-<item>or forking a side task you found <strong>mid-phase</strong> without derailing what you're doing.
-</item>
-</list>
-<p>That list is the whole clause. What <code>/handoff</code> buys is <strong>portability</strong>: a file that travels. If nothing is traveling, you don't need it.</p>
-<p><strong>4. Can the task be done AFK?</strong> Is it scoped tightly enough to run with you away from the keyboard, no steering? Then send it to a <strong>subagent</strong> and leave this session untouched. Automated review is the standard case: the agent reads the diff and reports, and you aren't needed while it does.</p>
-<p><strong>5. Otherwise, <code>/compact</code>.</strong> Relevant context, same harness, same directory, and you need to stay in the loop: this is where the tree lands, and it lands here often. Pass it an instruction (<code>/compact we're going to QA this area</code>) so the summary keeps what the next phase needs.</p>
-<p><code>/compact</code> is the <strong>default, not the first reach</strong>. It sits at the bottom because the four questions above it are all cheaper or more precise. The failure mode when people start here is a fresh session that is confidently wrong about a decision the summary flattened.</p>
-</section>
-<section><title>Primary and secondary sources</title>
-<p>Every move except <strong>Continue</strong> turns a <strong>primary source</strong> into a <strong>secondary source</strong>: the session as it happened, replaced by a summary of it. The trade is always the same shape:</p>
-<table><thead><tr><th>Source</th>
-<th>Information</th>
-<th>Noise</th>
-<th>Room to move</th>
-</tr>
-</thead>
-<tbody><tr><td>Primary (Continue)</td>
-<td>Full</td>
-<td>Lots</td>
-<td>Little</td>
-</tr>
-<tr><td>Secondary (<code>/compact</code>, <code>/handoff</code>)</td>
-<td>Lossy</td>
-<td>Less</td>
-<td>Lots</td>
-</tr>
-</tbody>
-</table>
-<p>This is why question 1 comes first. You only pay the lossiness when staying costs more than it saves.</p>
-</section>
-<section><title>These are judgment calls</title>
-<p>The questions are not objective: each has taste in it, and the same boundary can go two ways on two days. The value is in asking them <strong>in order</strong>, at the boundary rather than in the middle of the work.</p>
-
-</section>
-</section>
+<document id="phase-boundaries">
+<overview>
+<p>A phase is a chunk of work inside a session, such as grilling, implementation, or QA. A phase ends when you feel done with that chunk.</p>
+<p>The phase boundary is the gap between two phases. Make context transition choices only at a boundary. Mid-phase, either continue or split remaining work into subagents. Compacting mid-phase makes the agent lose the thread.</p>
+</overview>
+<options>
+<option name="Continue">Stay in this session with no context switch.</option>
+<option name="/clear">Empty the context window and start from nothing.</option>
+<option name="/handoff">Write a portable markdown file and seed another session with it.</option>
+<option name="Subagent">Send the task to its own context window and receive a report.</option>
+<option name="/compact">Compress this context and seed a fresh session with the summary.</option>
+</options>
+<decision-tree rule="Work top to bottom at the boundary. The first yes wins.">
+<step n="1" question="Can you continue in this session?">
+<p>Answer yes if the next phase needs this phase as a primary source, or if you have enough smart zone (https://www.aihero.dev/ai-coding-dictionary/smart-zone, about 150k tokens) for the next phase to fit. Grilling to implementation is the standard yes because implementation needs the reasoning verbatim. Continue costs nothing and loses nothing, so rule it out first.</p>
+</step>
+<step n="2" question="Is the context irrelevant to what comes next?">
+<p>If the exploration, decisions, and dead ends are disposable, run /clear. It takes no time, returns the whole window, and leaves the old session resumable.</p>
+<p>Clearing relevant context is a one-way mistake. You lose the why behind what you built, and reading the diff back will not restore it.</p>
+</step>
+<step n="3" question="Do you need to hand off?">
+<p>Use /handoff only for portability when you are swapping to a new harness (Claude to Codex), moving to a new directory or repo, sending work to a colleague, or forking a side task found mid-phase. If nothing is traveling, skip /handoff.</p>
+</step>
+<step n="4" question="Can the task run AFK?">
+<p>If the task is tightly scoped and needs no steering, send it to a subagent and leave this session untouched. Automated review is the standard case because the agent reads the diff and reports back without your input.</p>
+</step>
+<step n="5" question="Otherwise, run /compact.">
+<p>When context is relevant, the harness and directory stay the same, and you must stay in the loop, run /compact with an instruction (such as "/compact we're going to QA this area") so the summary keeps what the next phase needs.</p>
+<p>Treat /compact as the default fallback, not the first choice. The four questions above it are cheaper or more precise. Starting with /compact risks a fresh session that is confidently wrong about a flattened decision.</p>
+</step>
+</decision-tree>
+<sources>
+<p>Every move except Continue turns a primary source into a secondary source by replacing the session with a summary:</p>
+<source type="Primary" moves="Continue" information="Full" noise="Lots" room="Little"/>
+<source type="Secondary" moves="/compact, /handoff" information="Lossy" noise="Less" room="Lots"/>
+<p>Question 1 comes first because you should pay that lossiness only when staying costs more than it saves.</p>
+</sources>
+<note title="Judgment calls">
+<p>These questions require judgment, and the same boundary can go different ways on different days. Ask them in order at the boundary rather than mid-work.</p>
+</note>
 </document>

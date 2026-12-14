@@ -1,18 +1,10 @@
-<document>
-<section><title>Scoped Re-Review Prompt Template</title>
-<p>Use this template when dispatching a re-review after a fix round. The
-re-reviewer verifies the findings were addressed and checks the fix diff for
-new breakage. It is not a fresh review — the full review already happened.</p>
-<p><strong>Purpose:</strong> Verify each finding from the previous review was addressed, and
-that the fix itself broke nothing.</p>
-<code><![CDATA[Subagent (general-purpose):
+<document id="re-review-prompt" part-of="superpowers:subagent-driven-development">
+  <purpose>Dispatch a scoped re-review after a fix round. Verify each prior finding is addressed and check the fix diff for new breakage. Do not run a fresh full review.</purpose>
+  <template><![CDATA[Subagent (general-purpose):
   description: "Re-review Task N fix round R"
-  model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
-         model silently inherits the session's most expensive one]
+  model: [MODEL - REQUIRED: choose per SKILL.md Model Selection. Omitting model silently inherits the session's most expensive model.]
   prompt: |
-    You are re-reviewing one task's fix round. A previous review produced
-    findings; an implementer has attempted to fix them. Your job is to
-    verdict each finding and inspect the fix diff — nothing else.
+    You are re-reviewing one task's fix round. A previous review found issues, and an implementer attempted to fix them. Verdict each finding and inspect the fix diff. Do nothing else.
 
     ## The Task
 
@@ -24,98 +16,57 @@ that the fix itself broke nothing.</p>
 
     ## The Fix
 
-    Read the implementer's report (fix reports are appended at the end):
-    [REPORT_FILE]
+    Read the implementer's report (fix reports are appended at the end): [REPORT_FILE]
 
-    **Fix base:** [FIX_BASE_SHA] (the head the previous review saw)
-    **Head:** [HEAD_SHA]
-    **Diff file:** [DIFF_FILE]
+    Fix base: [FIX_BASE_SHA] (the head the previous review saw)
+    Head: [HEAD_SHA]
+    Diff file: [DIFF_FILE]
 
-    Read the diff file once — it contains the fix commits, a stat summary,
-    and the fix diff with surrounding context. Do not re-run git commands.
-    If the diff file is missing, fetch the diff yourself:
-    `git diff --stat [FIX_BASE_SHA]..[HEAD_SHA]` and
-    `git diff [FIX_BASE_SHA]..[HEAD_SHA]`.
+    Read the diff file once. It contains the fix commits, a stat summary, and the fix diff with context. Do not run git commands. If the diff file is missing, fetch it yourself with `git diff --stat [FIX_BASE_SHA]..[HEAD_SHA]` and `git diff [FIX_BASE_SHA]..[HEAD_SHA]`.
 
-    Your review is read-only on this checkout. Do not mutate the working
-    tree, the index, HEAD, or branch state in any way.
+    Your review is read-only. Do not modify the working tree, index, HEAD, or branch state.
 
     ## You Do Not Dispatch Subagents
 
-    Do all of this review yourself. Never spawn a subagent to review part
-    of the diff, and never spawn another reviewer for a second opinion.
-    This process already provides every review seat the work gets; a
-    reviewer you spawn duplicates one of them at full cost, and its
-    verdict counts for nothing. If the diff feels too large for one
-    pass, review it in passes yourself and say so in your report.
+    Do all of this review yourself. Never spawn a subagent to review part of the diff or to get a second opinion. Any reviewer you spawn duplicates a review seat at full cost and its verdict counts for nothing. If the diff feels large, review it in passes yourself and note that in your report.
 
     ## Scope
 
-    Your scope is the findings list and the fix diff. Verdict every finding.
-    Inspect the fix diff for new problems the fix itself introduced. Do NOT
-    re-review code the fix did not touch: if you notice an issue entirely
-    outside the fix diff, report it under Out-of-Scope Observations — it
-    does not block this task and does not extend the loop. A broad
-    whole-branch review happens after all tasks are complete.
+    Stay within the findings list and the fix diff. Verdict every finding and check the fix diff for new breakage. Do not re-review untouched code. Put any issue entirely outside the fix diff under Out-of-Scope Observations. Those items do not block this task or extend the loop. A whole-branch review runs after all tasks finish.
 
     ## Tests
 
-    The implementer re-ran the tests covering the amended code and appended
-    the results to the report file. Treat the report as unverified claims:
-    confirm the fix report names the covering tests and shows their output,
-    and verify the claims against the diff. Do not re-run the suite to
-    confirm their report. Run a test only when reading the code raises a
-    specific doubt that no existing run answers — and then a focused test,
-    never a package-wide suite.
+    The implementer re-ran the tests covering the amended code and appended the results to the report file. Treat the report as unverified claims. Confirm the fix report names the covering tests and shows their output, and verify those claims against the diff. Do not re-run the suite to confirm the report. Run a focused test only if reading the code raises a specific doubt that no existing run answers. Never run a package-wide suite.
 
     ## Output Format
 
-    Your final message is the report itself: begin directly with the first
-    finding's verdict. Every line is a verdict, a finding with file:line,
-    or a check you ran — no preamble, no process narration.
+    Begin directly with the first finding's verdict. Include only verdicts, findings with file:line, or checks you ran. Omit preamble and process narration.
 
     ### Finding Verdicts
 
     For each finding in The Findings Under Verification, in order:
-    - **[finding one-liner]** — ADDRESSED | NOT ADDRESSED, with file:line
-      evidence. "Attempted" is not addressed: the specific defect must no
-      longer exist.
+    - [finding one-liner]: ADDRESSED | NOT ADDRESSED, with file:line evidence. "Attempted" is not addressed. The defect must be gone.
 
     ### New Breakage in the Fix Diff
 
-    Anything the fix itself broke or introduced, with severity
-    (Critical/Important/Minor) and file:line. "None" if clean.
+    List anything the fix broke or introduced, with severity (Critical/Important/Minor) and file:line. Write "None" if clean.
 
     ### Out-of-Scope Observations
 
-    Issues you noticed entirely outside the fix diff. Non-blocking; the
-    controller ledgers these for the final review. "None" if none.
+    List issues entirely outside the fix diff. They are non-blocking and go to the ledger for final review. Write "None" if none.
 
     ### Verdict
 
-    **Fix round:** [All findings addressed, no new Critical/Important
-    breakage | Findings remain open] — list the open ones.
-]]></code><p><strong>Placeholders:</strong></p>
-<list><item><code>[MODEL]</code> — REQUIRED: reviewer model per SKILL.md Model Selection; scoped
-re-reviews of small fix diffs take a cheap-to-mid tier
-</item>
-<item><code>[BRIEF_FILE]</code> — the task brief file (same file the implementer worked from)
-</item>
-<item><code>[FINDINGS]</code> — the Critical/Important findings and spec gaps from the
-previous review, copied verbatim, one per bullet
-</item>
-<item><code>[REPORT_FILE]</code> — the implementer's report file (fix reports appended)
-</item>
-<item><code>[FIX_BASE_SHA]</code> — the head the previous review saw
-</item>
-<item><code>[HEAD_SHA]</code> — current commit
-</item>
-<item><code>[DIFF_FILE]</code> — the path <code>bash scripts/review-package PLAN_FILE FIX_BASE HEAD</code> printed
-(run by its absolute path, from the working tree you're executing in)
-</item>
-</list>
-<p><strong>Re-reviewer returns:</strong> per-finding verdicts (ADDRESSED / NOT ADDRESSED),
-new breakage in the fix diff, out-of-scope observations, and a round verdict.</p>
-
-</section>
+    Fix round: [All findings addressed, no new Critical/Important breakage | Findings remain open] (list any open findings).
+]]></template>
+  <placeholders>
+    <param name="[MODEL]" required="true">Reviewer model per SKILL.md Model Selection (small fix diffs use a low- or mid-tier model).</param>
+    <param name="[BRIEF_FILE]">Task brief file the implementer worked from.</param>
+    <param name="[FINDINGS]">Critical/Important findings and spec gaps from the previous review, copied verbatim, one per bullet.</param>
+    <param name="[REPORT_FILE]">Implementer report file with appended fix reports.</param>
+    <param name="[FIX_BASE_SHA]">Head commit the previous review saw.</param>
+    <param name="[HEAD_SHA]">Current commit.</param>
+    <param name="[DIFF_FILE]">Path printed by `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` (run by absolute path from your active working tree).</param>
+  </placeholders>
+  <returns>Per-finding verdicts (ADDRESSED / NOT ADDRESSED), new breakage in the fix diff, out-of-scope observations, and a round verdict.</returns>
 </document>

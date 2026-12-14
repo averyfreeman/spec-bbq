@@ -65,7 +65,7 @@ func TestMultiHarnessManifestsAndLogo(t *testing.T) {
 	if err := readJSON(filepath.Join(root, "plugin.json"), &rootManifest); err != nil {
 		t.Fatalf("read plugin.json: %v", err)
 	}
-	if rootManifest.Name != "spec-bbq" || rootManifest.Version != "0.6.0" {
+	if rootManifest.Name != "spec-bbq" || rootManifest.Version != "0.6.1" {
 		t.Fatalf("unexpected root manifest identity: %+v", rootManifest)
 	}
 	if len(rootManifest.Description) == 0 || len(rootManifest.Description) > 160 {
@@ -430,10 +430,10 @@ func TestNoStaleOrBrokenSkillCrossReferences(t *testing.T) {
 
 func TestUsageDocumentation(t *testing.T) {
 	root := fixturePluginRoot(t)
-	usagePath := filepath.Join(root, "USAGE.md")
+	usagePath := filepath.Join(root, "docs", "USAGE.md")
 	data, err := os.ReadFile(usagePath)
 	if err != nil {
-		t.Fatalf("read USAGE.md: %v", err)
+		t.Fatalf("read docs/USAGE.md: %v", err)
 	}
 	content := string(data)
 

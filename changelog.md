@@ -1,5 +1,12 @@
 # `spec-bbq` Changelog
 
+## v0.6.1
+
+- Replace verbose XHTML-style XML tags (`<strong>`, inline `<code>`, HTML `<table>`/`<thead>`/`<tbody>`/`<tr>`/`<td align="left">`, `<divider/>`) across all 45 skill and harness-mapping documents with compact semantic XML and full STE-80 prose tightening:
+  - Reduces total corpus size from `295,197 B` (`v0.6.0`) to `220,943 B` (`-26,882 B` / `-10.8%` and `-2,188` lines / `-43.1%` vs. `v0.5.2`; `-74,254 B` / `-25.2%` vs. `v0.6.0`).
+  - Preserves all portable cross-platform macOS/Linux/Windows instructions, MCP tool names, script paths, and approval guardrails; restores the `v0.5.2` RED `<Good>`/`<Bad>` TypeScript example in `skills/test-driven-development/SKILL.md`.
+- Organize non-essential root Markdown documentation (`PLAN.md`, `USAGE.md`, `skill-change-metrics.md`, `skill-xml-migration-report.md`) into [`docs/`](docs/) and refresh [`docs/skill-change-metrics.md`](docs/skill-change-metrics.md).
+
 ## v0.6.0
 
 - Convert skill documents and shared harness mappings to XML while preserving skill discovery metadata.
@@ -14,7 +21,7 @@
 ## v0.5.0 — Phase 2: Usage Guide, Chained Pipelines, Slash-Free Shortcuts & Cross-Skill Alignment (2026-11-12)
 
 ### 1. Comprehensive `USAGE.md` & `README.md` Documentation
-- Authored [`USAGE.md`](USAGE.md) covering:
+- Authored [`docs/USAGE.md`](docs/USAGE.md) covering:
   - **General Usage & Resource Catalog**: Complete reference tables for all **4 Go MCP tools** (`spec_kit_project_status`, `spec_kit_check_environment`, `spec_kit_workflow_source`, `spec_kit_plugin_info`), all **18 consolidated skills** across the 6-phase lifecycle, and all **8 companion scripts** (`sdd-repo`, `sdd-workspace`, `task-brief`, `review-package`, `task-start`, `task-done`, `find-polluter.sh`, `start-server.sh` / `stop-server.sh`).
   - **8 Common Development Workflows**: Step-by-step runbooks for:
     1. *"Brainstorm what I should do"* (`bbq discover`)

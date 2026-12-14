@@ -1,205 +1,88 @@
-<document>
-<section><title>Writing Good Tests</title>
-<p><strong>Load this reference when:</strong> writing or changing tests, adding mocks, or
-adding cleanup/helper methods for tests.</p>
-<section><title>Overview</title>
-<p>A test exists to catch a specific break. Two principles govern everything
-here:</p>
-<code><![CDATA[1. Every test names the break it catches
-2. Every test exercises the real thing
-]]></code><p>Strict TDD produces both naturally: a test written first and watched
-failing against real code has already proven it can fail, and only earns
-a mock when the real dependency proves slow or external.</p>
-</section>
-<section><title>Principle 1: Name the Break</title>
-<p>Before writing the test body, answer: <strong>what production change should
-make this test fail — and is that change a bug or a decision?</strong> A test
-earns its place by catching a wrong branch, missing side effect, wrong
-argument, boundary case, or broken contract.</p>
-<p><strong>Derive expectations independently.</strong> Use literals and hand-checked
-fixtures; table-driven tests with literal <code>want</code> values are the preferred
-shape. An expectation computed by the code under test — or its helpers —
-passes no matter what that code does:</p>
-<code lang="typescript"><![CDATA[// ❌ Mirror assertion: the same builder computes both sides — always true
+<document id="writing-good-tests">
+<when-to-load>Load when writing or changing tests, adding mocks, or adding test cleanup and helpers.</when-to-load>
+<overview>
+<p>A test exists to catch a specific break. Two principles govern every test:</p>
+<law><![CDATA[1. Every test names the break it catches
+2. Every test exercises the real thing]]></law>
+<p>Strict TDD produces both. A test written first and watched failing against real code proves it can fail, and uses a mock only when the real dependency is slow or external.</p>
+</overview>
+<principle n="1" name="Name the Break">
+<p>Before writing the test body, answer: what production change should make this test fail, and is that change a bug or an intentional decision? A good test catches a wrong branch, missing side effect, wrong argument, boundary case, or broken contract.</p>
+<rule name="Derive expectations independently">Use literals and hand-checked fixtures. Prefer table-driven tests with literal want values. Expectations computed by the code under test or its helpers pass no matter what the code does.
+<src lang="ts"><![CDATA[// ❌ Mirror assertion: the same builder computes both sides — always true
 const expected = buildSearchQuery({ tag: 'urgent' });
 expect(buildSearchQuery({ tag: 'urgent' })).toBe(expected);
 
 // ✅ Hand-derived literal
-expect(buildSearchQuery({ tag: 'urgent' })).toBe('tag:"urgent"');
-]]></code><p><strong>No change detectors.</strong> If only intentional decisions can fail a test —
-a constant's value, exact message wording, private structure — it fires
-on redesign and sleeps through bugs. Test the behavior that depends on
-the decision: not <code>expect(MAX_RETRIES).toBe(5)</code> but "a failing call is
-retried 5 times and the 6th attempt never happens."</p>
-<p><strong>Behavior, not text.</strong> Asserting that a script, skill, or config
-contains an exact line proves only that the source is the source. Run
-scripts against controlled inputs and assert outputs, side effects, or
-exit codes. Documents that instruct agents are tested by the consuming
-agent's behavior (superpowers:writing-skills); prose for humans earns no
-test at all.</p>
-<p><strong>Your code, not the framework.</strong> Test the contract your code makes at
-its boundaries — the route you register, the query you emit, the payload
-you produce. Upstream mechanics are their maintainers' tests to write
-(the classic: asserting your router invokes a registered handler — that
-is the framework's test, not yours). When upstream behavior genuinely
-surprised you, write one narrow characterization test naming the
-assumption. The same boundary applies inside your code: constructors,
-getters, constants, and trivial forwarding earn tests only when they
-validate, normalize, default, derive, enforce, or cause side effects —
-otherwise assert the first consumer-visible result that depends on them.</p>
-<section><title>Gate Function</title>
-<code><![CDATA[BEFORE writing the test body:
+expect(buildSearchQuery({ tag: 'urgent' })).toBe('tag:"urgent"');]]></src></rule>
+<rule name="No change detectors">If only intentional decisions can fail a test (a constant value, exact wording, or private structure), it breaks on redesign and sleeps through bugs. Test behavior that depends on the decision: instead of expect(MAX_RETRIES).toBe(5), test that a failing call retries 5 times and never tries a 6th time.</rule>
+<rule name="Behavior, not text">Asserting a script, skill, or config contains an exact line proves only that the source is the source. Run scripts with controlled inputs and assert outputs, side effects, or exit codes. Test agent instruction documents via consuming agent behavior (superpowers:writing-skills). Prose for humans earns no test.</rule>
+<rule name="Your code, not the framework">Test your code's boundary contracts: routes registered, queries emitted, payloads produced. Upstream mechanics are the framework's tests (such as asserting a router calls a registered handler). When upstream behavior surprises you, add one narrow characterization test. Inside your code, constructors, getters, constants, and trivial forwarders earn tests only when they validate, normalize, default, derive, enforce, or cause side effects. Otherwise assert the first consumer-visible result.</rule>
+<gate><![CDATA[BEFORE writing the test body:
   Name the production change that would make this test fail.
-
   Cannot name one            → redesign around an observable behavior
   "The source text changed"  → run the artifact and assert its effects
   Only intentional decisions → change detector; test the behavior
                                that depends on the decision
-
   Confirm the expected value is derived without the code under test.
   IF it reuses the code's logic or helpers:
-    Replace it with a literal or hand-checked fixture
-]]></code></section>
-</section>
-<section><title>Principle 2: Exercise the Real Thing</title>
-<p><strong>The mock earns no assertions.</strong> A mock assertion passes when the mock
-is present and fails when it is absent — it says nothing about the
-component. Assert the real component's behavior; if the mock is what you
-are checking, unmock it or delete the assertion.</p>
-<code lang="typescript"><![CDATA[// ✅ Real behavior
+    Replace it with a literal or hand-checked fixture]]></gate>
+</principle>
+<principle n="2" name="Exercise the Real Thing">
+<rule name="The mock earns no assertions">A mock assertion passes when the mock exists and fails when absent. It says nothing about the real component. Assert real behavior. If you are checking the mock, unmock it or delete the assertion.
+<src lang="ts"><![CDATA[// ✅ Real behavior
 expect(screen.getByRole('navigation')).toBeInTheDocument();
 
 // ❌ Mock existence
-expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();
-]]></code><p><strong>your human partner's correction:</strong> "Are we testing the behavior of a
-mock?"</p>
-<p><strong>Mock at the right level.</strong> Learn every side effect of the real method
-before replacing it; mock the slow or external operation and keep what
-the test depends on real. When unsure, run the test against the real
-implementation first and observe what actually needs to happen.</p>
-<code lang="typescript"><![CDATA[// ❌ The mock swallows the config write that duplicate detection reads
+expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();]]></src>
+Partner correction: "Are we testing the behavior of a mock?"</rule>
+<rule name="Mock at the right level">Learn every side effect of the real method before replacing it. Mock the slow or external operation and keep what the test depends on real. When unsure, run against the real implementation first.
+<src lang="ts"><![CDATA[// ❌ The mock swallows the config write that duplicate detection reads
 vi.mock('ToolCatalog', () => ({
   discoverAndCacheTools: vi.fn().mockResolvedValue(undefined)
 }));
 
 // ✅ Mock only the slow server startup; the config write stays real
-vi.mock('MCPServerManager');
-]]></code><p><strong>Make doubles specific.</strong> When arguments, call counts, or ordering are
-part of the contract, assert them — a fake that accepts anything verifies
-nothing. Give each branch (success, error, malformed) its own fixture or
-spy, so the wrong branch cannot satisfy the expectation.</p>
-<p><strong>Mirror real data completely.</strong> Mock the complete structure as it exists
-in reality — all documented fields — not just the ones your test reads.
-Partial mocks fail silently when downstream code reads an omitted field:
-the test passes while integration breaks.</p>
-<p><strong>Production classes carry production methods only.</strong> Cleanup that only
-tests need lives in test utilities, never as a <code>destroy()</code> on the
-production class. Ask: is this method called only from tests? Does this
-class own this resource's lifecycle? Wrong answers → test utility.</p>
-<p><strong>Prefer real components over complex mocks.</strong> When mock setup outgrows
-the test logic, mocks miss methods the real components have, or tests
-break when the mock changes, switch to an integration test with real
-components. <strong>your human partner's question:</strong> "Do we need to be using a
-mock here?"</p>
-<section><title>Gate Function</title>
-<code><![CDATA[BEFORE adding a mock or test helper:
+vi.mock('MCPServerManager');]]></src></rule>
+<rule name="Make doubles specific">Assert arguments, call counts, or ordering when they are part of the contract. A fake accepting anything verifies nothing. Give each branch (success, error, malformed) its own fixture or spy so the wrong branch cannot pass.</rule>
+<rule name="Mirror real data completely">Mock the complete real structure with all documented fields, not just the fields your test reads. Partial mocks hide failures when downstream code reads an omitted field.</rule>
+<rule name="Production classes carry production methods only">Put test-only cleanup in test utilities, never as destroy() on a production class. If only tests call it or the class does not own the resource lifecycle, move it to a test utility.</rule>
+<rule name="Prefer real components over complex mocks">Switch to an integration test with real components when mock setup outgrows test logic, mocks miss real methods, or tests break on mock changes. Partner question: "Do we need to be using a mock here?"</rule>
+<gate><![CDATA[BEFORE adding a mock or test helper:
   List the real method's side effects; keep the ones the test
   depends on real — mock the slow/external level below them.
-
   Mock responses mirror the complete real structure.
-
   A method only tests call lives in test utilities, not production.
-
   About to assert on the mock itself?
-    Unmock it or delete the assertion.
-]]></code></section>
-</section>
-<section><title>Tests Ship With the Implementation</title>
-<p>The TDD cycle — failing test, minimal implementation, refactor — is what
-"complete" means. Ship the tests the behavior needs and only those:
-trivial code and human prose earn none, and a test written to satisfy
-process costs maintenance forever.</p>
-</section>
-<section><title>The Mutation Check</title>
-<p>Before finishing, mentally mutate the production code; at least one test
-should fail for each realistic mutation:</p>
-<list><item>Wrong constant or argument
-</item>
-<item>Wrong branch handler
-</item>
-<item>Missing state change or side effect
-</item>
-<item>Empty or default return
-</item>
-<item>Missing validation for zero, empty, nil, unauthorized, or malformed input
-</item>
-</list>
-<p>A mutation nothing catches marks the behavior as unprotected — or the
-test as tautological.</p>
-</section>
-<section><title>Quick Reference</title>
-<table><thead><tr><th>When you...</th>
-<th>Do</th>
-</tr>
-</thead>
-<tbody><tr><td>Write any test</td>
-<td>Name the break it catches — a bug, not a decision</td>
-</tr>
-<tr><td>Build an expected value</td>
-<td>Derive it by hand; never with the code under test</td>
-</tr>
-<tr><td>Test a script or document</td>
-<td>Run it / pressure-test its consumer; never grep its text</td>
-</tr>
-<tr><td>Reach for a dependency test</td>
-<td>Test your boundary contract, not their documented mechanics</td>
-</tr>
-<tr><td>Want to assert on a mocked element</td>
-<td>Test the real component, or unmock it</td>
-</tr>
-<tr><td>Are about to mock a method</td>
-<td>Learn its side effects; mock the slow/external level</td>
-</tr>
-<tr><td>Build a mock response</td>
-<td>Mirror the real structure completely</td>
-</tr>
-<tr><td>Need cleanup only tests use</td>
-<td>Put it in test utilities</td>
-</tr>
-<tr><td>Watch mock setup balloon</td>
-<td>Switch to an integration test with real components</td>
-</tr>
-<tr><td>Finish a test file</td>
-<td>Run the mutation check</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section><title>Warning Signs</title>
-<list><item>Setup and assertion share the same object, guaranteeing equality
-</item>
-<item>The test can fail only through a panic, crash, or missing selector
-</item>
-<item>The test fails on every intentional change, never on accidental breakage
-</item>
-<item>Expected values are hidden behind loops, builders, or helpers
-</item>
-<item>The test greps source text, or asserts a removed symbol stays removed
-</item>
-<item>The test would still matter if only the framework remained
-</item>
-<item>The test exists for coverage, checking no side effect or outcome
-</item>
-<item>An assertion checks a <code>*-mock</code> test ID, or fails if you remove the mock
-</item>
-<item>A method is called only from test files
-</item>
-<item>Mock setup is more than half the test, or you can't explain why the mock is needed
-</item>
-<item>Mocking "just to be safe"
-</item>
-</list>
-
-</section>
-</section>
+    Unmock it or delete the assertion.]]></gate>
+</principle>
+<shipping>Complete means the TDD cycle: failing test, minimal implementation, refactor. Ship only the tests behavior needs. Trivial code and human prose earn none, and process-only tests cost maintenance forever.</shipping>
+<mutation-check>
+<p>Before finishing, mentally mutate production code. At least one test should fail for each mutation: wrong constant or argument, wrong branch handler, missing state change or side effect, empty or default return, or missing validation for zero, empty, nil, unauthorized, or malformed input. An uncaught mutation means unprotected behavior or a tautological test.</p>
+</mutation-check>
+<quick-ref>
+<act when="Write any test" do="Name the break it catches: a bug, not a decision."/>
+<act when="Build expected value" do="Derive by hand, never with code under test."/>
+<act when="Test script or doc" do="Run it or test its consumer, never grep text."/>
+<act when="Dependency test" do="Test your boundary contract, not framework mechanics."/>
+<act when="Assert mocked element" do="Test the real component or unmock it."/>
+<act when="Mock a method" do="Learn side effects and mock the slow or external level."/>
+<act when="Build mock response" do="Mirror the complete real structure."/>
+<act when="Test-only cleanup" do="Put it in test utilities."/>
+<act when="Mock setup balloons" do="Switch to an integration test with real components."/>
+<act when="Finish test file" do="Run the mutation check."/>
+</quick-ref>
+<warning-signs>
+<flag>Setup and assertion share the same object, guaranteeing equality.</flag>
+<flag>Test fails only via panic, crash, or missing selector.</flag>
+<flag>Test fails on every intentional change, never on accidental breakage.</flag>
+<flag>Expected values hide behind loops, builders, or helpers.</flag>
+<flag>Test greps source text or asserts a removed symbol stays removed.</flag>
+<flag>Test would still matter if only the framework remained.</flag>
+<flag>Test exists for coverage, checking no side effect or outcome.</flag>
+<flag>Assertion checks a *-mock test ID or fails when mock is removed.</flag>
+<flag>Production method is called only from test files.</flag>
+<flag>Mock setup exceeds half the test, or you cannot explain why the mock is needed.</flag>
+<flag>Mocking "just to be safe".</flag>
+</warning-signs>
 </document>

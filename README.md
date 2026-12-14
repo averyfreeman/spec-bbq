@@ -1,6 +1,6 @@
 # `spec-bbq` — Unified Developer Lifecycle Plugin
 
-**`spec-bbq`** (`v0.6.0`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** that consolidates the best capabilities of **`spec-kit-codex`**, **`git-bbq`**, and **`superpowers`** into a single, zero-bloat developer suite for **Antigravity CLI (`agy`)**, **OpenAI Codex CLI (`codex`)**, and **Claude Code**.
+**`spec-bbq`** (`v0.6.1`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** that consolidates the best capabilities of **`spec-kit-codex`**, **`git-bbq`**, and **`superpowers`** into a single, zero-bloat developer suite for **Antigravity CLI (`agy`)**, **OpenAI Codex CLI (`codex`)**, and **Claude Code**.
 
 ---
 
@@ -39,10 +39,10 @@
 Clone the tagged release with both required upstream submodules.
 
 ```bash
-git clone --recurse-submodules --branch v0.6.0 https://github.com/averyfreeman/spec-bbq.git
+git clone --recurse-submodules --branch v0.6.1 https://github.com/averyfreeman/spec-bbq.git
 ```
 
-See [**`USAGE.md`**](USAGE.md) for the complete reference covering:
+See [**`docs/USAGE.md`**](docs/USAGE.md) for the complete reference covering:
 - **All 4 Go MCP Tools, 18 Skills, and 8 Companion Scripts** with invocation examples across `agy`, `codex`, and `claude`.
 - **8 Common Development Workflows** ("Brainstorm what I should do", "Brainstorm a new idea", "Complete lifecycle: Idea to PR", "Revise codebase" diagnostic triage, "Functional quality / bugfixing", "Feature completeness / brownfield migration", "Extend with new features", and "Architectural deepening").
 - **6 Deterministic Pipelines** showing how MCP tools, skills, and `.bbq/sdd/` scripts chain together via on-disk artifacts.

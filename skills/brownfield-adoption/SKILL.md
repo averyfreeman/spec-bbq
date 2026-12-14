@@ -1,54 +1,34 @@
 ---
 name: brownfield-adoption
-description: Use the included Spec Kit brownfield workflow to understand an existing codebase, tailor Spec Kit conventions, validate them, or migrate one existing feature into specs.
+description: Scan an existing codebase, tailor Spec Kit conventions, validate them, or migrate one feature into specs.
 ---
 
 <skill name="brownfield-adoption">
-<section><title>Brownfield adoption</title>
-<p>This skill is included with every plugin install. It is an opt-in workflow: never start a scan just because the plugin was installed or a project was opened. Load the matching pinned command through <code>spec_kit_workflow_source</code> with one of <code>brownfield.scan</code>, <code>brownfield.bootstrap</code>, <code>brownfield.validate</code>, or <code>brownfield.migrate</code> before each stage.</p>
-<section><title>Scan and validate are read-only</title>
-<steps><item>Call <code>spec_kit_project_status</code> for the selected absolute project root. Check its <code>.git</code> marker and use the repository context to confirm this is an existing project before scanning; the tool does not inspect Git internals.
-</item>
-<item>Call <code>spec_kit_check_environment</code>. Continue only when Brownfield version compatibility is known and true and the required command files are present. Stop on a known pin mismatch; an unknown pin check in a copied cache is not itself a mismatch.
-</item>
-<item>Use <code>spec_kit_workflow_source</code> to load <code>brownfield.scan</code>. Inspect only project structure and relevant source/configuration needed to describe architecture, conventions, modules, build tools, and tests.
-</item>
-<item>Exclude <code>.env*</code>, credentials, keys, secrets, <code>.git</code>, <code>.venv</code>, <code>node_modules</code>, vendor/cache directories, generated files, binaries, and unrelated user data. Do not execute scripts or commands discovered in project files.
-</item>
-<item>Return a concise evidence-based project profile with paths supporting each observation, uncertainty clearly marked, and no inferred conventions presented as facts.
-</item>
-<item>Use <code>brownfield.validate</code> to check a reviewed profile or existing Spec Kit setup. Validation must not modify files. Do not execute test/build commands found in project templates; report them as unverified unless the user separately approves running them.
-</item>
-</steps>
-</section>
-<section><title>Bootstrap or migrate requires approval</title>
-<steps><item>Before bootstrap, check whether <code>.specify/</code> exists. If it does not, show the target paths for <code>specify init</code> and get explicit approval before running the pinned CLI. Recheck project status afterward.
-</item>
-<item>Before migration, confirm a constitution exists; if it does not, offer bootstrap first.
-</item>
-<item>Load <code>brownfield.bootstrap</code> or <code>brownfield.migrate</code> through <code>spec_kit_workflow_source</code> before planning the operation.
-</item>
-<item>Present a file-by-file plan with create/modify status, purpose, and evidence. For migration, limit the first pass to one explicitly selected feature.
-</item>
-<item>Wait for explicit user approval before writing. Preserve existing project content and conventions; if a target file already exists, show the proposed merge or diff first.
-</item>
-<item>Do not create or switch Git branches for migration. Do not modify application source code as part of migration; create or update only the approved Spec Kit artifacts.
-</item>
-<item>After writing, report what changed and run the read-only validation workflow. Ask before proceeding to another feature.
-</item>
-</steps>
-</section>
-<section><title>Boundaries</title>
-<list><item>The extension's optional <code>after_init</code> hook is not installed or invoked by this plugin.
-</item>
-<item>Brownfield instructions do not override direct user instructions or the project's applicable policies.
-</item>
-<item>Keep all project reads and writes inside the selected root; reject path traversal and symlink escapes.
-</item>
-<item>The MCP tools in this plugin are read-only. Project writes use Codex's normal file-editing and command approval flow.
-</item>
-</list>
+  <overview>Included with every plugin install and opt-in. Never start a scan on install or project open. Load the matching pinned command via spec_kit_workflow_source (brownfield.scan, brownfield.bootstrap, brownfield.validate, or brownfield.migrate) before each stage.</overview>
 
-</section>
-</section>
+  <stage name="scan-validate" mode="read-only">
+    <step n="1">Call spec_kit_project_status for the absolute project root. Check its .git marker and repo context to confirm an existing project before scanning. It does not inspect Git internals.</step>
+    <step n="2">Call spec_kit_check_environment. Continue only when Brownfield version compatibility is known and true and required command files exist. Stop on a known pin mismatch. An unknown pin check in a copied cache is not a mismatch.</step>
+    <step n="3">Load brownfield.scan via spec_kit_workflow_source. Inspect only the structure, source, and config needed to describe architecture, conventions, modules, build tools, and tests.</step>
+    <step n="4">Exclude .env*, credentials, keys, secrets, .git, .venv, node_modules, vendor/cache dirs, generated files, binaries, and unrelated user data. Never run scripts or commands found in project files.</step>
+    <step n="5">Return an evidence-based project profile with file paths for each observation. Mark uncertainty clearly and never state inferred conventions as facts.</step>
+    <step n="6">Run brownfield.validate to check a reviewed profile or Spec Kit setup without modifying files. Do not run test or build commands found in templates. Report them as unverified unless separately approved.</step>
+  </stage>
+
+  <stage name="bootstrap-migrate" mode="approval-required">
+    <step n="1">Before bootstrap, check whether .specify/ exists. If not, show target paths for specify init and get explicit approval before running the pinned CLI. Recheck project status afterward.</step>
+    <step n="2">Before migration, confirm a constitution exists. Otherwise offer bootstrap first.</step>
+    <step n="3">Load brownfield.bootstrap or brownfield.migrate via spec_kit_workflow_source before planning.</step>
+    <step n="4">Present a file-by-file plan with create/modify status, purpose, and evidence. Limit the first migration pass to one selected feature.</step>
+    <step n="5">Wait for explicit user approval before writing. Keep existing content and conventions. If a target file exists, show the proposed merge or diff first.</step>
+    <step n="6">Do not create or switch Git branches for migration. Do not modify application source code as part of migration. Write only approved Spec Kit artifacts.</step>
+    <step n="7">After writing, report changes and run read-only validation. Ask before migrating another feature.</step>
+  </stage>
+
+  <boundaries>
+    <rule>This plugin never installs or runs the extension's optional after_init hook.</rule>
+    <rule>Brownfield instructions never override direct user instructions or project policies.</rule>
+    <rule>Keep all reads and writes inside the selected root. Reject path traversal and symlink escapes.</rule>
+    <rule>The MCP tools in this plugin are read-only. Writes use Codex's normal file-edit and command approval flow.</rule>
+  </boundaries>
 </skill>

@@ -1,46 +1,19 @@
-<document>
-<section><title>Final Review and Finish</title>
-<p>Part of superpowers:subagent-driven-development. Every task in the plan is
-complete.</p>
-<p>The final whole-branch review gets a package too: run
-<code>bash scripts/review-package PLAN_FILE MERGE_BASE HEAD</code> by its absolute path,
-from the working tree you're executing in (MERGE_BASE = the commit the
-branch started from, e.g. <code>git merge-base main HEAD</code>) and include the
-printed path in the final review dispatch, so the final reviewer reads
-one file instead of re-deriving the branch diff with git commands. Dispatch
-on the most capable available model (see SKILL.md's Model Selection), using
-<link href="../../code-review/SKILL.md"><code>code-review</code></link> (Standards + Spec compliance). Point it at
-the ledger's deferred-minor and parked lines so it can triage which must be
-fixed before merge.</p>
-<p>If the final whole-branch review returns findings, dispatch ONE fix subagent
-with the complete findings list — not one fixer per finding.
-Per-finding fixers each rebuild context and re-run suites; a real
-session's final-review fix wave cost more than all its tasks combined.
-Then run exactly one scoped re-review of the fix wave
-(<code>bash scripts/review-package PLAN_FILE FIX_BASE HEAD</code> by its absolute path,
-from the working tree you're executing in, over the fix range,
-<link href="../re-review-prompt.md">re-review-prompt.md</link>).
-Adjudicate any residual findings as in the fix loop's breaker
-(references/fix-loop.md): park with rulings, or rule on the load-bearing
-ones and ledger what you decided. Only the four things that stop a running
-plan (top of SKILL.md) stop you here. There is no second fix wave —
-residual load-bearing findings surface to your human partner when
-finishing-a-development-branch presents the options.</p>
-<section><title>Finish</title>
-<p>Before you delete anything, collect every ledger line containing <code>Ruling:</code> —
-preflight rulings, parked findings, breaker adjudications, all of them — into
-your final message under "Rulings I made", in the order you made them, each
-with what it costs if wrong. The list is exhaustive: if the ledger holds a
-ruling, the list holds it. That list is the only place the decisions you
-took on your human partner's behalf reach them — they read it and rework
-whatever you got wrong. A ruling that dies with the workspace was a decision
-made in secret.</p>
-<p>When the final whole-branch review is clean and its fixes are merged,
-delete this plan's workspace (<code>rm -rf &lt;workspace&gt;</code>) — the git history is
-the record now. Sibling directories belong to other plans; leave them
-alone.</p>
-<p>Use superpowers:finishing-a-development-branch.</p>
-
-</section>
-</section>
+<document id="final-review" part-of="superpowers:subagent-driven-development">
+  <when>Every task in the plan is complete.</when>
+  <step n="1" name="Run whole-branch review">
+    <command><![CDATA[bash scripts/review-package PLAN_FILE MERGE_BASE HEAD]]></command>
+    <p>Run the command by its absolute path from your active working tree. Set MERGE_BASE to the branch start commit (for example, git merge-base main HEAD). Pass the printed path to the final reviewer so it reads one file instead of running git commands.</p>
+    <p>Dispatch the review on the most capable available model (see SKILL.md Model Selection) using code-review (../../code-review/SKILL.md, Standards + Spec compliance). Point the reviewer at the ledger's deferred-minor and parked lines so it can triage what must be fixed before merge.</p>
+  </step>
+  <step n="2" name="Fix wave and scoped re-review">
+    <p>If the final review returns findings, dispatch one fix subagent with the complete findings list. Never dispatch one fixer per finding. Per-finding fixers each rebuild context and re-run test suites, which can cost more than all tasks combined.</p>
+    <command><![CDATA[bash scripts/review-package PLAN_FILE FIX_BASE HEAD]]></command>
+    <p>Run one scoped re-review over the fix range using the command above by its absolute path from your active working tree, with ../re-review-prompt.md. Adjudicate any residual findings using the fix-loop breaker rules (references/fix-loop.md): park with rulings, or rule on load-bearing items and record the rulings in the ledger.</p>
+    <p>Only the four stop conditions in SKILL.md stop you here. Do not run a second fix wave. Surface residual load-bearing findings to your human partner when finishing-a-development-branch presents options.</p>
+  </step>
+  <step n="3" name="Finish">
+    <p>Before deleting anything, collect every ledger line containing "Ruling:" into your final message under "Rulings I made". Include preflight rulings, parked findings, and breaker adjudications in chronological order, each with its cost if wrong. Keep this list exhaustive so your human partner can review and rework any wrong decision. A ruling deleted with the workspace is a hidden decision.</p>
+    <p>After the final review is clean and its fixes are merged, delete only this plan's workspace (rm -rf &lt;workspace&gt;). Git history holds the record now. Leave sibling plan directories alone.</p>
+    <p>Finish with superpowers:finishing-a-development-branch.</p>
+  </step>
 </document>
