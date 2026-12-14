@@ -1,15 +1,11 @@
-# Condition-Based Waiting
-
-## Overview
-
-Flaky tests often guess at timing with arbitrary delays. This creates race conditions where tests pass on fast machines but fail under load or in CI.
-
-**Core principle:** Wait for the actual condition you care about, not a guess about how long it takes.
-
-## When to Use
-
-```dot
-digraph when_to_use {
+<document>
+<section><title>Condition-Based Waiting</title>
+<section><title>Overview</title>
+<p>Flaky tests often guess at timing with arbitrary delays. This creates race conditions where tests pass on fast machines but fail under load or in CI.</p>
+<p><strong>Core principle:</strong> Wait for the actual condition you care about, not a guess about how long it takes.</p>
+</section>
+<section><title>When to use</title>
+<code lang="dot"><![CDATA[digraph when_to_use {
     "Test uses setTimeout/sleep?" [shape=diamond];
     "Testing timing behavior?" [shape=diamond];
     "Document WHY timeout needed" [shape=box];
@@ -19,22 +15,25 @@ digraph when_to_use {
     "Testing timing behavior?" -> "Document WHY timeout needed" [label="yes"];
     "Testing timing behavior?" -> "Use condition-based waiting" [label="no"];
 }
-```
-
-**Use when:**
-- Tests have arbitrary delays (`setTimeout`, `sleep`, `time.sleep()`)
-- Tests are flaky (pass sometimes, fail under load)
-- Tests timeout when run in parallel
-- Waiting for async operations to complete
-
-**Don't use when:**
-- Testing actual timing behavior (debounce, throttle intervals)
-- Always document WHY if using arbitrary timeout
-
-## Core Pattern
-
-```typescript
-// ❌ BEFORE: Guessing at timing
+]]></code><p><strong>Use when:</strong></p>
+<list><item>Tests have arbitrary delays (<code>setTimeout</code>, <code>sleep</code>, <code>time.sleep()</code>)
+</item>
+<item>Tests are flaky (pass sometimes, fail under load)
+</item>
+<item>Tests timeout when run in parallel
+</item>
+<item>Waiting for async operations to complete
+</item>
+</list>
+<p><strong>Don't use when:</strong></p>
+<list><item>Testing actual timing behavior (debounce, throttle intervals)
+</item>
+<item>Always document WHY if using arbitrary timeout
+</item>
+</list>
+</section>
+<section><title>Core Pattern</title>
+<code lang="typescript"><![CDATA[// ❌ BEFORE: Guessing at timing
 await new Promise(r => setTimeout(r, 50));
 const result = getResult();
 expect(result).toBeDefined();
@@ -43,23 +42,33 @@ expect(result).toBeDefined();
 await waitFor(() => getResult() !== undefined);
 const result = getResult();
 expect(result).toBeDefined();
-```
-
-## Quick Patterns
-
-| Scenario | Pattern |
-|----------|---------|
-| Wait for event | `waitFor(() => events.find(e => e.type === 'DONE'))` |
-| Wait for state | `waitFor(() => machine.state === 'ready')` |
-| Wait for count | `waitFor(() => items.length >= 5)` |
-| Wait for file | `waitFor(() => fs.existsSync(path))` |
-| Complex condition | `waitFor(() => obj.ready && obj.value > 10)` |
-
-## Implementation
-
-Generic polling function:
-```typescript
-async function waitFor<T>(
+]]></code></section>
+<section><title>Quick Patterns</title>
+<table><thead><tr><th>Scenario</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody><tr><td>Wait for event</td>
+<td><code>waitFor(() =&gt; events.find(e =&gt; e.type === 'DONE'))</code></td>
+</tr>
+<tr><td>Wait for state</td>
+<td><code>waitFor(() =&gt; machine.state === 'ready')</code></td>
+</tr>
+<tr><td>Wait for count</td>
+<td><code>waitFor(() =&gt; items.length &gt;= 5)</code></td>
+</tr>
+<tr><td>Wait for file</td>
+<td><code>waitFor(() =&gt; fs.existsSync(path))</code></td>
+</tr>
+<tr><td>Complex condition</td>
+<td><code>waitFor(() =&gt; obj.ready &amp;&amp; obj.value &gt; 10)</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section><title>Implementation</title>
+<p>Generic polling function:</p>
+<code lang="typescript"><![CDATA[async function waitFor<T>(
   condition: () => T | undefined | null | false,
   description: string,
   timeoutMs = 5000
@@ -77,39 +86,42 @@ async function waitFor<T>(
     await new Promise(r => setTimeout(r, 10)); // Poll every 10ms
   }
 }
-```
-
-See `condition-based-waiting-example.ts` in this directory for complete implementation with domain-specific helpers (`waitForEvent`, `waitForEventCount`, `waitForEventMatch`) from actual debugging session.
-
-## Common Mistakes
-
-**❌ Polling too fast:** `setTimeout(check, 1)` - wastes CPU
-**✅ Fix:** Poll every 10ms
-
-**❌ No timeout:** Loop forever if condition never met
-**✅ Fix:** Always include timeout with clear error
-
-**❌ Stale data:** Cache state before loop
-**✅ Fix:** Call getter inside loop for fresh data
-
-## When Arbitrary Timeout IS Correct
-
-```typescript
-// Tool ticks every 100ms - need 2 ticks to verify partial output
+]]></code><p>See <code>condition-based-waiting-example.ts</code> in this directory for complete implementation with domain-specific helpers (<code>waitForEvent</code>, <code>waitForEventCount</code>, <code>waitForEventMatch</code>) from actual debugging session.</p>
+</section>
+<section><title>Common Mistakes</title>
+<p><strong>❌ Polling too fast:</strong> <code>setTimeout(check, 1)</code> - wastes CPU
+<strong>✅ Fix:</strong> Poll every 10ms</p>
+<p><strong>❌ No timeout:</strong> Loop forever if condition never met
+<strong>✅ Fix:</strong> Always include timeout with clear error</p>
+<p><strong>❌ Stale data:</strong> Cache state before loop
+<strong>✅ Fix:</strong> Call getter inside loop for fresh data</p>
+</section>
+<section><title>When Arbitrary Timeout IS Correct</title>
+<code lang="typescript"><![CDATA[// Tool ticks every 100ms - need 2 ticks to verify partial output
 await waitForEvent(manager, 'TOOL_STARTED'); // First: wait for condition
 await new Promise(r => setTimeout(r, 200));   // Then: wait for timed behavior
 // 200ms = 2 ticks at 100ms intervals - documented and justified
-```
+]]></code><p><strong>Requirements:</strong></p>
+<steps><item>First wait for triggering condition
+</item>
+<item>Based on known timing (not guessing)
+</item>
+<item>Comment explaining WHY
+</item>
+</steps>
+</section>
+<section><title>Real-World Impact</title>
+<p>From debugging session (2025-10-03):</p>
+<list><item>Fixed 15 flaky tests across 3 files
+</item>
+<item>Pass rate: 60% → 100%
+</item>
+<item>Execution time: 40% faster
+</item>
+<item>No more race conditions
+</item>
+</list>
 
-**Requirements:**
-1. First wait for triggering condition
-2. Based on known timing (not guessing)
-3. Comment explaining WHY
-
-## Real-World Impact
-
-From debugging session (2025-10-03):
-- Fixed 15 flaky tests across 3 files
-- Pass rate: 60% → 100%
-- Execution time: 40% faster
-- No more race conditions
+</section>
+</section>
+</document>

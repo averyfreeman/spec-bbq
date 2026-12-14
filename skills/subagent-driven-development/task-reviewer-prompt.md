@@ -1,14 +1,11 @@
-# Task Reviewer Prompt Template
-
-Use this template when dispatching a task reviewer subagent. The reviewer
+<document>
+<section><title>Task Reviewer Prompt Template</title>
+<p>Use this template when dispatching a task reviewer subagent. The reviewer
 reads the task's diff once and returns two verdicts: spec compliance and
-code quality.
-
-**Purpose:** Verify one task's implementation matches its requirements (nothing
-more, nothing less) and is well-built (clean, tested, maintainable)
-
-```
-Subagent (general-purpose):
+code quality.</p>
+<p><strong>Purpose:</strong> Verify one task's implementation matches its requirements (nothing
+more, nothing less) and is well-built (clean, tested, maintainable)</p>
+<code><![CDATA[Subagent (general-purpose):
   description: "Review Task N (spec + quality)"
   model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
          model silently inherits the session's most expensive one]
@@ -185,25 +182,33 @@ Subagent (general-purpose):
     **Task quality:** [Approved | Needs fixes]
 
     **Reasoning:** [1-2 sentence technical assessment]
-```
+]]></code><p><strong>Placeholders:</strong></p>
+<list><item><code>[MODEL]</code> — REQUIRED: reviewer model per SKILL.md Model Selection
+</item>
+<item><code>[BRIEF_FILE]</code> — REQUIRED: the task brief file (<code>bash scripts/task-brief PLAN N</code>,
+run by its absolute path, from the working tree you're executing in,
+prints the path; same file the implementer worked from)
+</item>
+<item><code>[GLOBAL_CONSTRAINTS]</code> — the binding requirements copied verbatim from
+the plan's Global Constraints section or the spec: exact values, formats,
+and stated relationships between components (not process rules — those
+are already in this template)
+</item>
+<item><code>[REPORT_FILE]</code> — REQUIRED: the file the implementer wrote its detailed
+report to
+</item>
+<item><code>[BASE_SHA]</code> — commit before this task
+</item>
+<item><code>[HEAD_SHA]</code> — current commit
+</item>
+<item><code>[DIFF_FILE]</code> — REQUIRED: the path the controller wrote the review
+package to (<code>bash scripts/review-package PLAN_FILE BASE HEAD</code>, run by its
+absolute path, from the working tree you're executing in, prints the unique
+path it wrote; the package never enters the controller's context)
+</item>
+</list>
+<p><strong>Reviewer returns:</strong> Spec Compliance verdict (✅/❌/⚠️), Strengths, Issues
+(Critical/Important/Minor), Task quality verdict</p>
 
-**Placeholders:**
-- `[MODEL]` — REQUIRED: reviewer model per SKILL.md Model Selection
-- `[BRIEF_FILE]` — REQUIRED: the task brief file (`bash scripts/task-brief PLAN N`,
-  run by its absolute path, from the working tree you're executing in,
-  prints the path; same file the implementer worked from)
-- `[GLOBAL_CONSTRAINTS]` — the binding requirements copied verbatim from
-  the plan's Global Constraints section or the spec: exact values, formats,
-  and stated relationships between components (not process rules — those
-  are already in this template)
-- `[REPORT_FILE]` — REQUIRED: the file the implementer wrote its detailed
-  report to
-- `[BASE_SHA]` — commit before this task
-- `[HEAD_SHA]` — current commit
-- `[DIFF_FILE]` — REQUIRED: the path the controller wrote the review
-  package to (`bash scripts/review-package PLAN_FILE BASE HEAD`, run by its
-  absolute path, from the working tree you're executing in, prints the unique
-  path it wrote; the package never enters the controller's context)
-
-**Reviewer returns:** Spec Compliance verdict (✅/❌/⚠️), Strengths, Issues
-(Critical/Important/Minor), Task quality verdict
+</section>
+</document>

@@ -1,14 +1,11 @@
-# Scoped Re-Review Prompt Template
-
-Use this template when dispatching a re-review after a fix round. The
+<document>
+<section><title>Scoped Re-Review Prompt Template</title>
+<p>Use this template when dispatching a re-review after a fix round. The
 re-reviewer verifies the findings were addressed and checks the fix diff for
-new breakage. It is not a fresh review — the full review already happened.
-
-**Purpose:** Verify each finding from the previous review was addressed, and
-that the fix itself broke nothing.
-
-```
-Subagent (general-purpose):
+new breakage. It is not a fresh review — the full review already happened.</p>
+<p><strong>Purpose:</strong> Verify each finding from the previous review was addressed, and
+that the fix itself broke nothing.</p>
+<code><![CDATA[Subagent (general-purpose):
   description: "Re-review Task N fix round R"
   model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
          model silently inherits the session's most expensive one]
@@ -98,19 +95,27 @@ Subagent (general-purpose):
 
     **Fix round:** [All findings addressed, no new Critical/Important
     breakage | Findings remain open] — list the open ones.
-```
+]]></code><p><strong>Placeholders:</strong></p>
+<list><item><code>[MODEL]</code> — REQUIRED: reviewer model per SKILL.md Model Selection; scoped
+re-reviews of small fix diffs take a cheap-to-mid tier
+</item>
+<item><code>[BRIEF_FILE]</code> — the task brief file (same file the implementer worked from)
+</item>
+<item><code>[FINDINGS]</code> — the Critical/Important findings and spec gaps from the
+previous review, copied verbatim, one per bullet
+</item>
+<item><code>[REPORT_FILE]</code> — the implementer's report file (fix reports appended)
+</item>
+<item><code>[FIX_BASE_SHA]</code> — the head the previous review saw
+</item>
+<item><code>[HEAD_SHA]</code> — current commit
+</item>
+<item><code>[DIFF_FILE]</code> — the path <code>bash scripts/review-package PLAN_FILE FIX_BASE HEAD</code> printed
+(run by its absolute path, from the working tree you're executing in)
+</item>
+</list>
+<p><strong>Re-reviewer returns:</strong> per-finding verdicts (ADDRESSED / NOT ADDRESSED),
+new breakage in the fix diff, out-of-scope observations, and a round verdict.</p>
 
-**Placeholders:**
-- `[MODEL]` — REQUIRED: reviewer model per SKILL.md Model Selection; scoped
-  re-reviews of small fix diffs take a cheap-to-mid tier
-- `[BRIEF_FILE]` — the task brief file (same file the implementer worked from)
-- `[FINDINGS]` — the Critical/Important findings and spec gaps from the
-  previous review, copied verbatim, one per bullet
-- `[REPORT_FILE]` — the implementer's report file (fix reports appended)
-- `[FIX_BASE_SHA]` — the head the previous review saw
-- `[HEAD_SHA]` — current commit
-- `[DIFF_FILE]` — the path `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` printed
-  (run by its absolute path, from the working tree you're executing in)
-
-**Re-reviewer returns:** per-finding verdicts (ADDRESSED / NOT ADDRESSED),
-new breakage in the fix diff, out-of-scope observations, and a round verdict.
+</section>
+</document>

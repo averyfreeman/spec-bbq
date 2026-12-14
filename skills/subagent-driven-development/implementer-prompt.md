@@ -1,9 +1,7 @@
-# Implementer Subagent Prompt Template
-
-Use this template when dispatching an implementer subagent.
-
-```
-Subagent (general-purpose):
+<document>
+<section><title>Implementer Subagent Prompt Template</title>
+<p>Use this template when dispatching an implementer subagent.</p>
+<code><![CDATA[Subagent (general-purpose):
   description: "Implement Task N: [task name]"
   model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
          model silently inherits the session's most expensive one]
@@ -151,4 +149,6 @@ Subagent (general-purpose):
     Use DONE_WITH_CONCERNS if you completed the work but have doubts about correctness.
     Use BLOCKED if you cannot complete the task. Use NEEDS_CONTEXT if you need
     information that wasn't provided. Never silently produce work you're unsure about.
-```
+]]></code>
+</section>
+</document>

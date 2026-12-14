@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/xml"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -63,7 +65,7 @@ func TestMultiHarnessManifestsAndLogo(t *testing.T) {
 	if err := readJSON(filepath.Join(root, "plugin.json"), &rootManifest); err != nil {
 		t.Fatalf("read plugin.json: %v", err)
 	}
-	if rootManifest.Name != "spec-bbq" || rootManifest.Version != "0.5.2" {
+	if rootManifest.Name != "spec-bbq" || rootManifest.Version != "0.6.0" {
 		t.Fatalf("unexpected root manifest identity: %+v", rootManifest)
 	}
 	if len(rootManifest.Description) == 0 || len(rootManifest.Description) > 160 {
@@ -171,14 +173,76 @@ func TestEighteenCuratedSkillsAndByteBudget(t *testing.T) {
 	}
 }
 
+func readSkillXML(data []byte) ([]byte, string, error) {
+	if bytes.HasPrefix(data, []byte("---\n")) {
+		_, body, found := bytes.Cut(data[4:], []byte("\n---\n"))
+		if !found {
+			return nil, "", io.ErrUnexpectedEOF
+		}
+		data = body
+	}
+	var root struct {
+		XMLName xml.Name
+		Body    []byte `xml:",innerxml"`
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	if err := decoder.Decode(&root); err != nil {
+		return nil, "", err
+	}
+	if len(bytes.TrimSpace(data[decoder.InputOffset():])) != 0 {
+		return nil, "", &xml.SyntaxError{Msg: "unexpected content after the root element"}
+	}
+
+	var prose bytes.Buffer
+	body := xml.NewDecoder(bytes.NewReader(root.Body))
+	for {
+		token, err := body.Token()
+		if err == io.EOF {
+			return prose.Bytes(), root.XMLName.Local, nil
+		}
+		if err != nil {
+			return nil, "", err
+		}
+		if text, ok := token.(xml.CharData); ok {
+			prose.Write(text)
+		}
+	}
+}
+
+func TestSkillDocumentsAreXML(t *testing.T) {
+	root := fixturePluginRoot(t)
+	for _, directory := range []string{"skills", filepath.Join("references", "harness-mappings")} {
+		err := filepath.WalkDir(filepath.Join(root, directory), func(path string, entry os.DirEntry, walkErr error) error {
+			if walkErr != nil || entry.IsDir() || filepath.Ext(path) != ".md" {
+				return walkErr
+			}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			expected := "document"
+			if entry.Name() == "SKILL.md" {
+				expected = "skill"
+			}
+			if _, actual, err := readSkillXML(data); err != nil || actual != expected {
+				t.Errorf("%s: expected <%s>, got <%s> (%v)", path, expected, actual, err)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestSkillsKeepWritesBehindApproval(t *testing.T) {
 	pluginRoot := fixturePluginRoot(t)
 	checks := map[string][]string{
 		"skills/spec-driven-development/SKILL.md": {
-			"Get explicit user approval before running `specify init`",
+			"Get explicit user approval before running specify init",
 			"Ask before writing any project artifact",
 			"Keep reads and edits inside the selected project root",
-			"Call `spec_kit_project_status` with that root and `spec_kit_check_environment`",
+			"Call spec_kit_project_status with that root and spec_kit_check_environment",
 			"If a known submodule pin mismatch appears, stop",
 		},
 		"skills/brownfield-adoption/SKILL.md": {
@@ -186,7 +250,7 @@ func TestSkillsKeepWritesBehindApproval(t *testing.T) {
 			"Do not modify application source code as part of migration",
 			"The MCP tools in this plugin are read-only",
 			"Brownfield version compatibility is known and true",
-			"Before bootstrap, check whether `.specify/` exists",
+			"Before bootstrap, check whether .specify/ exists",
 		},
 	}
 	for path, required := range checks {
@@ -194,8 +258,13 @@ func TestSkillsKeepWritesBehindApproval(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		prose, _, err := readSkillXML(content)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := strings.Join(strings.Fields(string(prose)), " ")
 		for _, phrase := range required {
-			if !strings.Contains(string(content), phrase) {
+			if !strings.Contains(text, phrase) {
 				t.Errorf("%s is missing required safety guidance %q", path, phrase)
 			}
 		}

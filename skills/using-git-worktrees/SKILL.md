@@ -3,108 +3,75 @@ name: using-git-worktrees
 description: Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback
 ---
 
-# Using Git Worktrees
-
-## Overview
-
-Ensure work happens in an isolated workspace. Prefer your platform's native worktree tools. Fall back to manual git worktrees only when no native tool is available.
-
-**Core principle:** Detect existing isolation first. Then use native tools. Then fall back to git. Never fight the harness.
-
-**Announce at start:** "I'm using the using-git-worktrees skill to set up an isolated workspace."
-
-## Step 0: Detect Existing Isolation
-
-**Before creating anything, check if you are already in an isolated workspace.**
-
-```bash
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
+<skill name="using-git-worktrees">
+<section><title>Using Git Worktrees</title>
+<section><title>Overview</title>
+<p>Ensure work happens in an isolated workspace. Prefer your platform's native worktree tools. Fall back to manual git worktrees only when no native tool is available.</p>
+<p><strong>Core principle:</strong> Detect existing isolation first. Then use native tools. Then fall back to git. Never fight the harness.</p>
+<p><strong>Announce at start:</strong> "I'm using the using-git-worktrees skill to set up an isolated workspace."</p>
+</section>
+<section><title>Step 0: Detect Existing Isolation</title>
+<p><strong>Before creating anything, check if you are already in an isolated workspace.</strong></p>
+<code lang="bash"><![CDATA[GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 BRANCH=$(git branch --show-current)
-```
-
-**Submodule guard:** `GIT_DIR != GIT_COMMON` is also true inside git submodules. Before concluding "already in a worktree," verify you are not in a submodule:
-
-```bash
-# If this returns a path, you're in a submodule, not a worktree — treat as normal repo
+]]></code><p><strong>Submodule guard:</strong> <code>GIT_DIR != GIT_COMMON</code> is also true inside git submodules. Before concluding "already in a worktree," verify you are not in a submodule:</p>
+<code lang="bash"><![CDATA[# If this returns a path, you're in a submodule, not a worktree — treat as normal repo
 git rev-parse --show-superproject-working-tree 2>/dev/null
-```
-
-**If `GIT_DIR != GIT_COMMON` (and not a submodule):** You are already in a linked worktree. Skip to Step 2 (Project Setup). Do NOT create another worktree.
-
-Report with branch state:
-- On a branch: "Already in isolated workspace at `<path>` on branch `<name>`."
-- Detached HEAD: "Already in isolated workspace at `<path>` (detached HEAD, externally managed). Branch creation needed at finish time."
-
-**If `GIT_DIR == GIT_COMMON` (or in a submodule):** You are in a normal repo checkout.
-
-Has the user already indicated their worktree preference in your instructions? If not, ask for consent before creating a worktree:
-
-> "Would you like me to set up an isolated worktree? It protects your current branch from changes."
-
-Honor any existing declared preference without asking. If the user declines consent, work in place and skip to Step 2.
-
-## Step 1: Create Isolated Workspace
-
-**You have two mechanisms. Try them in this order.**
-
-### 1a. Native Worktree Tools (preferred)
-
-The user has asked for an isolated workspace (Step 0 consent). Do you already have a way to create a worktree? It might be a tool with a name like `EnterWorktree`, `WorktreeCreate`, a `/worktree` command, or a `--worktree` flag. If you do, use it and skip to Step 2.
-
-Native tools handle directory placement, branch creation, and cleanup automatically. Using `git worktree add` when you have a native tool creates phantom state your harness can't see or manage.
-
-Only proceed to Step 1b if you have no native worktree tool available.
-
-### 1b. Git Worktree Fallback
-
-**Only use this if Step 1a does not apply** — you have no native worktree tool available. Create a worktree manually using git.
-
-#### Directory Selection
-
-Follow this priority order. Explicit user preference always beats observed filesystem state.
-
-1. **Check your instructions for a declared worktree directory preference.** If the user has already specified one, use it without asking.
-
-2. **Check for an existing project-local worktree directory:**
-   ```bash
-   ls -d .worktrees 2>/dev/null     # Preferred (hidden)
-   ls -d worktrees 2>/dev/null      # Alternative
-   ```
-   If found, use it. If both exist, `.worktrees` wins.
-
-3. **If there is no other guidance available**, default to `.worktrees/` at the project root.
-
-#### Safety Verification (project-local directories only)
-
-**MUST verify directory is ignored before creating worktree:**
-
-```bash
-git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/dev/null
-```
-
-**If NOT ignored:** Add to .gitignore, commit the change, then proceed.
-
-**Why critical:** Prevents accidentally committing worktree contents to repository.
-
-#### Create the Worktree
-
-```bash
-# Determine path based on chosen location
+]]></code><p><strong>If <code>GIT_DIR != GIT_COMMON</code> (and not a submodule):</strong> You are already in a linked worktree. Skip to Step 2 (Project Setup). Do NOT create another worktree.</p>
+<p>Report with branch state:</p>
+<list><item>On a branch: "Already in isolated workspace at <code>&lt;path&gt;</code> on branch <code>&lt;name&gt;</code>."
+</item>
+<item>Detached HEAD: "Already in isolated workspace at <code>&lt;path&gt;</code> (detached HEAD, externally managed). Branch creation needed at finish time."
+</item>
+</list>
+<p><strong>If <code>GIT_DIR == GIT_COMMON</code> (or in a submodule):</strong> You are in a normal repo checkout.</p>
+<p>Has the user already indicated their worktree preference in your instructions? If not, ask for consent before creating a worktree:</p>
+<quote><p>"Would you like me to set up an isolated worktree? It protects your current branch from changes."</p>
+</quote>
+<p>Honor any existing declared preference without asking. If the user declines consent, work in place and skip to Step 2.</p>
+</section>
+<section><title>Step 1: Create Isolated Workspace</title>
+<p><strong>You have two mechanisms. Try them in this order.</strong></p>
+<section><title>1a. Native Worktree Tools (preferred)</title>
+<p>The user has asked for an isolated workspace (Step 0 consent). Do you already have a way to create a worktree? It might be a tool with a name like <code>EnterWorktree</code>, <code>WorktreeCreate</code>, a <code>/worktree</code> command, or a <code>--worktree</code> flag. If you do, use it and skip to Step 2.</p>
+<p>Native tools handle directory placement, branch creation, and cleanup automatically. Using <code>git worktree add</code> when you have a native tool creates phantom state your harness can't see or manage.</p>
+<p>Only proceed to Step 1b if you have no native worktree tool available.</p>
+</section>
+<section><title>1b. Git Worktree Fallback</title>
+<p><strong>Only use this if Step 1a does not apply</strong> — you have no native worktree tool available. Create a worktree manually using git.</p>
+<section><title>Directory Selection</title>
+<p>Follow this priority order. Explicit user preference always beats observed filesystem state.</p>
+<steps><item><p><strong>Check your instructions for a declared worktree directory preference.</strong> If the user has already specified one, use it without asking.</p>
+</item>
+<item><p><strong>Check for an existing project-local worktree directory:</strong></p>
+<code lang="bash"><![CDATA[ls -d .worktrees 2>/dev/null     # Preferred (hidden)
+ls -d worktrees 2>/dev/null      # Alternative
+]]></code><p>If found, use it. If both exist, <code>.worktrees</code> wins.</p>
+</item>
+<item><p><strong>If there is no other guidance available</strong>, default to <code>.worktrees/</code> at the project root.</p>
+</item>
+</steps>
+</section>
+<section><title>Safety Verification (project-local directories only)</title>
+<p><strong>MUST verify directory is ignored before creating worktree:</strong></p>
+<code lang="bash"><![CDATA[git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/dev/null
+]]></code><p><strong>If NOT ignored:</strong> Add to .gitignore, commit the change, then proceed.</p>
+<p><strong>Why critical:</strong> Prevents accidentally committing worktree contents to repository.</p>
+</section>
+<section><title>Create the Worktree</title>
+<code lang="bash"><![CDATA[# Determine path based on chosen location
 path="$LOCATION/$BRANCH_NAME"
 
 git worktree add "$path" -b "$BRANCH_NAME"
 cd "$path"
-```
-
-**Sandbox fallback:** If `git worktree add` fails with a permission error (sandbox denial), tell the user the sandbox blocked worktree creation and you're working in the current directory instead. Then run setup and baseline tests in place.
-
-## Step 2: Project Setup
-
-Auto-detect and run appropriate setup:
-
-```bash
-# Node.js
+]]></code><p><strong>Sandbox fallback:</strong> If <code>git worktree add</code> fails with a permission error (sandbox denial), tell the user the sandbox blocked worktree creation and you're working in the current directory instead. Then run setup and baseline tests in place.</p>
+</section>
+</section>
+</section>
+<section><title>Step 2: Project Setup</title>
+<p>Auto-detect and run appropriate setup:</p>
+<code lang="bash"><![CDATA[# Node.js
 if [ -f package.json ]; then npm install; fi
 
 # Rust
@@ -116,52 +83,86 @@ if [ -f pyproject.toml ]; then poetry install; fi
 
 # Go
 if [ -f go.mod ]; then go mod download; fi
-```
-
-## Step 3: Verify Clean Baseline
-
-Run tests to ensure workspace starts clean:
-
-```bash
-# Use project-appropriate command
+]]></code></section>
+<section><title>Step 3: Verify Clean Baseline</title>
+<p>Run tests to ensure workspace starts clean:</p>
+<code lang="bash"><![CDATA[# Use project-appropriate command
 npm test / cargo test / pytest / go test ./...
-```
-
-**If tests fail:** Report failures, ask whether to proceed or investigate.
-
-**If tests pass:** Report ready.
-
-### Report
-
-```
-Worktree ready at <full-path>
+]]></code><p><strong>If tests fail:</strong> Report failures, ask whether to proceed or investigate.</p>
+<p><strong>If tests pass:</strong> Report ready.</p>
+<section><title>Report</title>
+<code><![CDATA[Worktree ready at <full-path>
 Tests passing (<N> tests, 0 failures)
 Ready to implement <feature-name>
-```
+]]></code></section>
+</section>
+<section><title>Quick Reference</title>
+<table><thead><tr><th>Situation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr><td>Already in linked worktree</td>
+<td>Skip creation (Step 0)</td>
+</tr>
+<tr><td>In a submodule</td>
+<td>Treat as normal repo (Step 0 guard)</td>
+</tr>
+<tr><td>Native worktree tool available</td>
+<td>Use it (Step 1a)</td>
+</tr>
+<tr><td>No native tool</td>
+<td>Git worktree fallback (Step 1b)</td>
+</tr>
+<tr><td><code>.worktrees/</code> exists</td>
+<td>Use it (verify ignored)</td>
+</tr>
+<tr><td><code>worktrees/</code> exists</td>
+<td>Use it (verify ignored)</td>
+</tr>
+<tr><td>Both exist</td>
+<td>Use <code>.worktrees/</code></td>
+</tr>
+<tr><td>Neither exists</td>
+<td>Check instruction file, then default <code>.worktrees/</code></td>
+</tr>
+<tr><td>Directory not ignored</td>
+<td>Add to .gitignore + commit</td>
+</tr>
+<tr><td>Permission error on create</td>
+<td>Sandbox fallback, work in place</td>
+</tr>
+<tr><td>Tests fail during baseline</td>
+<td>Report failures + ask</td>
+</tr>
+<tr><td>No package.json/Cargo.toml</td>
+<td>Skip dependency install</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section><title>Common Rationalizations</title>
+<table><thead><tr><th>Excuse</th>
+<th>Reality</th>
+</tr>
+</thead>
+<tbody><tr><td>"I'm obviously not in a worktree — no need to check"</td>
+<td>Run Step 0. Harness-created isolation and submodules both fool eyeballing; the detection commands settle it.</td>
+</tr>
+<tr><td>"<code>git worktree add</code> is quicker than hunting for a native tool"</td>
+<td>A native tool (e.g. <code>EnterWorktree</code>) owns placement, branching, and cleanup. Bypassing it is the #1 mistake — it creates phantom state your harness can't see or manage.</td>
+</tr>
+<tr><td>"The worktree directory is surely ignored already"</td>
+<td>Run <code>git check-ignore</code>. An unignored worktree directory commits the whole tree into the repo.</td>
+</tr>
+<tr><td>"Any directory name works"</td>
+<td>Explicit instructions beat an existing project-local directory, which beats the <code>.worktrees/</code> default.</td>
+</tr>
+<tr><td>"The workspace is fresh — baseline tests can wait"</td>
+<td>A dirty baseline makes every later failure ambiguous. Run the tests now; proceeding past failures is your human partner's call.</td>
+</tr>
+</tbody>
+</table>
 
-## Quick Reference
-
-| Situation | Action |
-|-----------|--------|
-| Already in linked worktree | Skip creation (Step 0) |
-| In a submodule | Treat as normal repo (Step 0 guard) |
-| Native worktree tool available | Use it (Step 1a) |
-| No native tool | Git worktree fallback (Step 1b) |
-| `.worktrees/` exists | Use it (verify ignored) |
-| `worktrees/` exists | Use it (verify ignored) |
-| Both exist | Use `.worktrees/` |
-| Neither exists | Check instruction file, then default `.worktrees/` |
-| Directory not ignored | Add to .gitignore + commit |
-| Permission error on create | Sandbox fallback, work in place |
-| Tests fail during baseline | Report failures + ask |
-| No package.json/Cargo.toml | Skip dependency install |
-
-## Common Rationalizations
-
-| Excuse | Reality |
-|--------|---------|
-| "I'm obviously not in a worktree — no need to check" | Run Step 0. Harness-created isolation and submodules both fool eyeballing; the detection commands settle it. |
-| "`git worktree add` is quicker than hunting for a native tool" | A native tool (e.g. `EnterWorktree`) owns placement, branching, and cleanup. Bypassing it is the #1 mistake — it creates phantom state your harness can't see or manage. |
-| "The worktree directory is surely ignored already" | Run `git check-ignore`. An unignored worktree directory commits the whole tree into the repo. |
-| "Any directory name works" | Explicit instructions beat an existing project-local directory, which beats the `.worktrees/` default. |
-| "The workspace is fresh — baseline tests can wait" | A dirty baseline makes every later failure ambiguous. Run the tests now; proceeding past failures is your human partner's call. |
+</section>
+</section>
+</skill>

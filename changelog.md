@@ -1,5 +1,11 @@
 # `spec-bbq` Changelog
 
+## v0.6.0
+
+- Convert skill documents and shared harness mappings to XML while preserving skill discovery metadata.
+- Label host-specific instructions and document macOS browser and process alternatives.
+- Validate XML skill bodies and record size and portability metrics.
+
 ## v0.5.2
 
 - Pin official Spec Kit to `1.5.1.dev0` and retain Brownfield Bootstrap `v1.0.0`.

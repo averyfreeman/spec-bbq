@@ -3,89 +3,182 @@ name: ask-matt
 description: Ask which skill or flow fits your situation, or run a slash-free pipeline shortcut (bbq discover, bbq ideate, bbq ship, bbq revise, bbq fix, bbq adopt, bbq extend, bbq deepen, bbq review). Central router over the 18 consolidated skills in spec-bbq.
 ---
 
-# `spec-bbq` Workflow Router & Pipeline Shortcuts (`ask-matt`)
+<skill name="ask-matt">
+<section><title><code>spec-bbq</code> Workflow Router &amp; Pipeline Shortcuts (<code>ask-matt</code>)</title>
+<p><code>spec-bbq</code> unifies <strong>Spec Kit</strong> (formal specifications &amp; brownfield adoption), <strong>Git BBQ</strong> (Matt Pocock architecture records, deep modules, &amp; dual-axis reviews), and <strong>Superpowers</strong> (strict TDD, systematic debugging, worktrees, &amp; subagent execution) into a 6-phase lifecycle across <strong>18 non-overlapping skills</strong>.</p>
+<divider/><section><title>Slash-Free Pipeline Shortcuts (<code>bbq &lt;shortcut&gt;</code>)</title>
+<p>When the user invokes any <code>bbq &lt;shortcut&gt;</code> phrase in plain text (without <code>/forward-slash</code> commands), route directly to the chained pipeline below and advance automatically from skill to skill across turns, pausing <strong>only</strong> at explicit human decision gates (design approval, spec approval, or merge/PR confirmation):</p>
+<table><thead><tr><th align="left">Shortcut Phrase</th>
+<th align="left">Target Scenario</th>
+<th align="left">Chained Pipeline Sequence</th>
+</tr>
+</thead>
+<tbody><tr><td align="left"><strong><code>bbq discover</code></strong></td>
+<td align="left">"Brainstorm what I should do next" (backlog / roadmap audit)</td>
+<td align="left"><code>spec_kit_project_status</code> → <code>brownfield-adoption</code> (<code>discover</code> + <code>feature-audit</code>) → <code>improve-codebase-architecture</code> → prioritized 3-option roadmap via <code>brainstorming</code></td>
+</tr>
+<tr><td align="left"><strong><code>bbq ideate &lt;idea&gt;</code></strong></td>
+<td align="left">"Brainstorm &amp; stress-test a new idea"</td>
+<td align="left"><code>brainstorming</code> (+ optional <code>prototype</code> spike) → <code>grilling</code> → <code>domain-modeling</code> (<code>GLOSSARY.md</code> + <code>docs/adr/</code>) → <code>spec-driven-development</code> (<code>specify</code>)</td>
+</tr>
+<tr><td align="left"><strong><code>bbq ship &lt;idea&gt;</code></strong></td>
+<td align="left">"Complete lifecycle: undeveloped idea to published PR"</td>
+<td align="left"><code>brainstorming</code> → <code>grilling</code> → <code>spec-driven-development</code> → <code>to-tickets</code> (Mode A <code>PLAN.md</code>) → <code>using-git-worktrees</code> → <code>subagent-driven-development</code> (or <code>executing-plans</code>) + <code>test-driven-development</code> → <code>verification-before-completion</code> → <code>code-review</code> → <code>finishing-a-development-branch</code></td>
+</tr>
+<tr><td align="left"><strong><code>bbq revise</code></strong></td>
+<td align="left">"Revise codebase" (ambiguous / multi-focus diagnostic router)</td>
+<td align="left"><code>spec_kit_project_status</code> → <code>brownfield-adoption</code> (<code>discover</code>) → <code>improve-codebase-architecture</code> → <code>code-review</code> → routes into <code>bbq fix</code>, <code>bbq adopt</code>, <code>bbq extend</code>, or <code>bbq deepen</code></td>
+</tr>
+<tr><td align="left"><strong><code>bbq fix &lt;symptom&gt;</code></strong></td>
+<td align="left">"Revise existing codebase: functional quality &amp; bugfixing"</td>
+<td align="left"><code>systematic-debugging</code> (+ <code>find-polluter.sh</code> if test pollution) → <code>test-driven-development</code> (failing regression test → minimal fix) → <code>verification-before-completion</code> → <code>code-review</code></td>
+</tr>
+<tr><td align="left"><strong><code>bbq adopt [feature]</code></strong></td>
+<td align="left">"Revise existing codebase: feature completeness &amp; spec migration"</td>
+<td align="left"><code>brownfield-adoption</code> (<code>discover</code> → <code>constitution</code> → <code>validate</code> → <code>feature-audit</code> → <code>migrate-feature</code>) → <code>to-tickets</code> → <code>executing-plans</code> / <code>subagent-driven-development</code> → <code>verification-before-completion</code></td>
+</tr>
+<tr><td align="left"><strong><code>bbq extend &lt;feature&gt;</code></strong></td>
+<td align="left">"Revise existing codebase: extend with new feature(s)"</td>
+<td align="left"><code>spec_kit_project_status</code> → <code>domain-modeling</code> → <code>spec-driven-development</code> → <code>to-tickets</code> → <code>using-git-worktrees</code> → <code>subagent-driven-development</code> → <code>code-review</code> → <code>finishing-a-development-branch</code></td>
+</tr>
+<tr><td align="left"><strong><code>bbq deepen [scope]</code></strong></td>
+<td align="left">"Revise existing codebase: architectural deepening"</td>
+<td align="left"><code>improve-codebase-architecture</code> (HTML report) → <code>codebase-design</code> → <code>domain-modeling</code> (ADR) → <code>to-tickets</code> → <code>using-git-worktrees</code> → <code>test-driven-development</code> (boundary tests at seam) → <code>verification-before-completion</code></td>
+</tr>
+<tr><td align="left"><strong><code>bbq review [base]</code></strong></td>
+<td align="left">"Verify, dual-axis review, and finish current branch"</td>
+<td align="left"><code>verification-before-completion</code> → <code>review-package</code> → <code>code-review</code> (Standards + Spec subagents) → <code>finishing-a-development-branch</code></td>
+</tr>
+</tbody>
+</table>
+<divider/></section>
+<section><title>The 6-Phase Lifecycle: Discovery → Ship</title>
+<section><title>Phase 1: Discovery &amp; Orientation</title>
+<list><item><strong>Existing / Legacy Codebase</strong>: Start with <strong><code>brownfield-adoption</code></strong>. It uses the read-only <code>spec-bbq</code> Go MCP server (<code>spec_kit_project_status</code>, <code>spec_kit_check_environment</code>, <code>spec_kit_workflow_source</code>) to scan the codebase, extract conventions, and bootstrap <code>.specify/</code> safely without touching application code.
+</item>
+<item><strong>Domain Vocabulary &amp; Architecture Records</strong>: Use <strong><code>domain-modeling</code></strong> to build and sharpen <code>GLOSSARY.md</code> (<code>CONTEXT.md</code>) and record hard-to-reverse decisions as ADRs (<code>docs/adr/</code>).
+</item>
+<item><strong>Module Boundaries &amp; Seams</strong>: Use <strong><code>codebase-design</code></strong> for John Ousterhout's deep-module vocabulary (depth, seam, adapter, information hiding), and <strong><code>improve-codebase-architecture</code></strong> to scan a codebase for deepening opportunities and generate a visual HTML architecture report.
+</item>
+</list>
+</section>
+<section><title>Phase 2: Ideation &amp; Stress-Testing</title>
+<list><item><strong>Divergent Design Exploration</strong>: Use <strong><code>brainstorming</code></strong> (with its optional local visual companion server <code>scripts/start-server.sh</code>) to explore design options and wireframes before committing to code.
+</item>
+<item><strong>Runnable Spikes</strong>: When a question needs a runnable answer (state model or UI), use <strong><code>prototype</code></strong> to build a throwaway spike on a <code>prototype/&lt;name&gt;</code> branch.
+</item>
+<item><strong>Relentless Design Interview</strong>: Use <strong><code>grilling</code></strong> to map the design tree in rounds, resolve every open decision frontier, and record ADRs/glossary terms as decisions settle.
+</item>
+</list>
+</section>
+<section><title>Phase 3: Formal Specification &amp; Task Slicing</title>
+<list><item><strong>Formal Specification</strong>: Use <strong><code>spec-driven-development</code></strong> to initialize or update <code>.specify/</code> constitutions, specifications (<code>specs/</code>), and plans with explicit user approval gates.
+</item>
+<item><strong>Tracer-Bullet Task Slicing</strong>: Use <strong><code>to-tickets</code></strong> to break the specification or plan into a task-indexed <code>PLAN.md</code> (<code>### Task N:</code> blocks consumed by <code>task-brief</code> and <code>task-start</code>) or dependency-aware issue tickets.
+</item>
+</list>
+</section>
+<section><title>Phase 4: Isolated TDD Implementation &amp; Debugging</title>
+<list><item><strong>Workspace Isolation</strong>: Use <strong><code>using-git-worktrees</code></strong> before touching code to create or verify an isolated Git worktree (<code>.worktrees/</code>).
+</item>
+<item><strong>Execution Mode</strong>:
+<list><item><strong>Parallel / Fresh Context per Task</strong>: Use <strong><code>subagent-driven-development</code></strong> (backed by <code>scripts/task-brief</code>, <code>scripts/review-package</code>, and <code>scripts/sdd-workspace</code> writing to <code>.bbq/sdd/</code>).
+</item>
+<item><strong>Single-Session Inline Execution</strong>: Use <strong><code>executing-plans</code></strong> (backed by <code>scripts/task-start</code> and <code>scripts/task-done</code>).
+</item>
+</list>
+</item>
+<item><strong>Strict Red-Green-Refactor</strong>: Every implementation task runs under <strong><code>test-driven-development</code></strong> — write the failing test first, watch it fail for the expected reason, write minimal code to pass, and refactor.
+</item>
+<item><strong>When Something Breaks</strong>: Use <strong><code>systematic-debugging</code></strong> (including <code>find-polluter.sh</code> for test-pollution bisection) to reproduce, trace root causes across 4 phases, and lock down a regression test before fixing.
+</item>
+</list>
+</section>
+<section><title>Phase 5: Verification &amp; Dual-Axis Code Review</title>
+<list><item><strong>Mandatory Quality Gate</strong>: Before claiming any task, bugfix, or branch is complete, run <strong><code>verification-before-completion</code></strong> — execute the full verification commands fresh and cite the output.
+</item>
+<item><strong>Parallel Dual-Axis Review</strong>: Run <strong><code>code-review</code></strong> to spawn two parallel sub-agents (<strong>Standards</strong> + Fowler smell baseline vs. <strong>Spec</strong> compliance) against <code>review-package</code>, and evaluate incoming review comments rigorously without blind compliance.
+</item>
+</list>
+</section>
+<section><title>Phase 6: Integration &amp; Delivery</title>
+<list><item><strong>Merge, PR, &amp; Cleanup</strong>: Use <strong><code>finishing-a-development-branch</code></strong> to verify the full test suite, present integration options (local merge, structured evidence PR with Summary/Evidence/Merge Danger, or keep as-is), and safely clean up <code>.worktrees/</code>.
+</item>
+</list>
+<divider/></section>
+</section>
+<section><title>Quick Routing Table (All 18 Skills)</title>
+<table><thead><tr><th align="left">Situation</th>
+<th align="left">Skill to Invoke</th>
+</tr>
+</thead>
+<tbody><tr><td align="left">"Which skill or workflow should I use?" / <code>bbq &lt;shortcut&gt;</code></td>
+<td align="left"><code>ask-matt</code></td>
+</tr>
+<tr><td align="left">"Understand or adopt specs in an existing repo"</td>
+<td align="left"><code>brownfield-adoption</code></td>
+</tr>
+<tr><td align="left">"Create or update formal <code>.specify/</code> specs"</td>
+<td align="left"><code>spec-driven-development</code></td>
+</tr>
+<tr><td align="left">"Clarify domain terms, <code>GLOSSARY.md</code>, or write an ADR"</td>
+<td align="left"><code>domain-modeling</code></td>
+</tr>
+<tr><td align="left">"Design deep module interfaces and test seams"</td>
+<td align="left"><code>codebase-design</code></td>
+</tr>
+<tr><td align="left">"Find shallow modules and generate an HTML deepening report"</td>
+<td align="left"><code>improve-codebase-architecture</code></td>
+</tr>
+<tr><td align="left">"Explore a rough idea or wireframe UI options"</td>
+<td align="left"><code>brainstorming</code></td>
+</tr>
+<tr><td align="left">"Build a quick throwaway spike to test a state/UI idea"</td>
+<td align="left"><code>prototype</code></td>
+</tr>
+<tr><td align="left">"Stress-test a plan or design via structured interview"</td>
+<td align="left"><code>grilling</code></td>
+</tr>
+<tr><td align="left">"Break a spec or plan into <code>PLAN.md</code> tasks or issue tickets"</td>
+<td align="left"><code>to-tickets</code></td>
+</tr>
+<tr><td align="left">"Set up an isolated Git worktree before coding"</td>
+<td align="left"><code>using-git-worktrees</code></td>
+</tr>
+<tr><td align="left">"Implement a feature or behavior test-first"</td>
+<td align="left"><code>test-driven-development</code></td>
+</tr>
+<tr><td align="left">"Diagnose a bug, test failure, or flaky test polluter"</td>
+<td align="left"><code>systematic-debugging</code></td>
+</tr>
+<tr><td align="left">"Execute a multi-task plan with fresh subagents per task"</td>
+<td align="left"><code>subagent-driven-development</code></td>
+</tr>
+<tr><td align="left">"Execute a multi-task plan inline in this session"</td>
+<td align="left"><code>executing-plans</code></td>
+</tr>
+<tr><td align="left">"Verify work is truly complete before claiming success"</td>
+<td align="left"><code>verification-before-completion</code></td>
+</tr>
+<tr><td align="left">"Review a branch/PR along Standards + Spec axes, or handle review feedback"</td>
+<td align="left"><code>code-review</code></td>
+</tr>
+<tr><td align="left">"Merge branch, open a structured PR, and clean up worktree"</td>
+<td align="left"><code>finishing-a-development-branch</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section><title>Harness Tool Mappings</title>
+<p>For platform-specific subagent dispatch and task tracking conventions, consult:</p>
+<list><item>Antigravity CLI (<code>agy</code>): <code>../../references/harness-mappings/antigravity-tools.md</code>
+</item>
+<item>OpenAI Codex CLI (<code>codex</code>): <code>../../references/harness-mappings/codex-tools.md</code>
+</item>
+<item>Claude Code: <code>../../references/harness-mappings/claude-code-tools.md</code>
+</item>
+</list>
 
-`spec-bbq` unifies **Spec Kit** (formal specifications & brownfield adoption), **Git BBQ** (Matt Pocock architecture records, deep modules, & dual-axis reviews), and **Superpowers** (strict TDD, systematic debugging, worktrees, & subagent execution) into a 6-phase lifecycle across **18 non-overlapping skills**.
-
----
-
-## Slash-Free Pipeline Shortcuts (`bbq <shortcut>`)
-
-When the user invokes any `bbq <shortcut>` phrase in plain text (without `/forward-slash` commands), route directly to the chained pipeline below and advance automatically from skill to skill across turns, pausing **only** at explicit human decision gates (design approval, spec approval, or merge/PR confirmation):
-
-| Shortcut Phrase | Target Scenario | Chained Pipeline Sequence |
-| :--- | :--- | :--- |
-| **`bbq discover`** | "Brainstorm what I should do next" (backlog / roadmap audit) | `spec_kit_project_status` → `brownfield-adoption` (`discover` + `feature-audit`) → `improve-codebase-architecture` → prioritized 3-option roadmap via `brainstorming` |
-| **`bbq ideate <idea>`** | "Brainstorm & stress-test a new idea" | `brainstorming` (+ optional `prototype` spike) → `grilling` → `domain-modeling` (`GLOSSARY.md` + `docs/adr/`) → `spec-driven-development` (`specify`) |
-| **`bbq ship <idea>`** | "Complete lifecycle: undeveloped idea to published PR" | `brainstorming` → `grilling` → `spec-driven-development` → `to-tickets` (Mode A `PLAN.md`) → `using-git-worktrees` → `subagent-driven-development` (or `executing-plans`) + `test-driven-development` → `verification-before-completion` → `code-review` → `finishing-a-development-branch` |
-| **`bbq revise`** | "Revise codebase" (ambiguous / multi-focus diagnostic router) | `spec_kit_project_status` → `brownfield-adoption` (`discover`) → `improve-codebase-architecture` → `code-review` → routes into `bbq fix`, `bbq adopt`, `bbq extend`, or `bbq deepen` |
-| **`bbq fix <symptom>`** | "Revise existing codebase: functional quality & bugfixing" | `systematic-debugging` (+ `find-polluter.sh` if test pollution) → `test-driven-development` (failing regression test → minimal fix) → `verification-before-completion` → `code-review` |
-| **`bbq adopt [feature]`** | "Revise existing codebase: feature completeness & spec migration" | `brownfield-adoption` (`discover` → `constitution` → `validate` → `feature-audit` → `migrate-feature`) → `to-tickets` → `executing-plans` / `subagent-driven-development` → `verification-before-completion` |
-| **`bbq extend <feature>`** | "Revise existing codebase: extend with new feature(s)" | `spec_kit_project_status` → `domain-modeling` → `spec-driven-development` → `to-tickets` → `using-git-worktrees` → `subagent-driven-development` → `code-review` → `finishing-a-development-branch` |
-| **`bbq deepen [scope]`** | "Revise existing codebase: architectural deepening" | `improve-codebase-architecture` (HTML report) → `codebase-design` → `domain-modeling` (ADR) → `to-tickets` → `using-git-worktrees` → `test-driven-development` (boundary tests at seam) → `verification-before-completion` |
-| **`bbq review [base]`** | "Verify, dual-axis review, and finish current branch" | `verification-before-completion` → `review-package` → `code-review` (Standards + Spec subagents) → `finishing-a-development-branch` |
-
----
-
-## The 6-Phase Lifecycle: Discovery → Ship
-
-### Phase 1: Discovery & Orientation
-- **Existing / Legacy Codebase**: Start with **`brownfield-adoption`**. It uses the read-only `spec-bbq` Go MCP server (`spec_kit_project_status`, `spec_kit_check_environment`, `spec_kit_workflow_source`) to scan the codebase, extract conventions, and bootstrap `.specify/` safely without touching application code.
-- **Domain Vocabulary & Architecture Records**: Use **`domain-modeling`** to build and sharpen `GLOSSARY.md` (`CONTEXT.md`) and record hard-to-reverse decisions as ADRs (`docs/adr/`).
-- **Module Boundaries & Seams**: Use **`codebase-design`** for John Ousterhout's deep-module vocabulary (depth, seam, adapter, information hiding), and **`improve-codebase-architecture`** to scan a codebase for deepening opportunities and generate a visual HTML architecture report.
-
-### Phase 2: Ideation & Stress-Testing
-- **Divergent Design Exploration**: Use **`brainstorming`** (with its optional local visual companion server `scripts/start-server.sh`) to explore design options and wireframes before committing to code.
-- **Runnable Spikes**: When a question needs a runnable answer (state model or UI), use **`prototype`** to build a throwaway spike on a `prototype/<name>` branch.
-- **Relentless Design Interview**: Use **`grilling`** to map the design tree in rounds, resolve every open decision frontier, and record ADRs/glossary terms as decisions settle.
-
-### Phase 3: Formal Specification & Task Slicing
-- **Formal Specification**: Use **`spec-driven-development`** to initialize or update `.specify/` constitutions, specifications (`specs/`), and plans with explicit user approval gates.
-- **Tracer-Bullet Task Slicing**: Use **`to-tickets`** to break the specification or plan into a task-indexed `PLAN.md` (`### Task N:` blocks consumed by `task-brief` and `task-start`) or dependency-aware issue tickets.
-
-### Phase 4: Isolated TDD Implementation & Debugging
-- **Workspace Isolation**: Use **`using-git-worktrees`** before touching code to create or verify an isolated Git worktree (`.worktrees/`).
-- **Execution Mode**:
-  - **Parallel / Fresh Context per Task**: Use **`subagent-driven-development`** (backed by `scripts/task-brief`, `scripts/review-package`, and `scripts/sdd-workspace` writing to `.bbq/sdd/`).
-  - **Single-Session Inline Execution**: Use **`executing-plans`** (backed by `scripts/task-start` and `scripts/task-done`).
-- **Strict Red-Green-Refactor**: Every implementation task runs under **`test-driven-development`** — write the failing test first, watch it fail for the expected reason, write minimal code to pass, and refactor.
-- **When Something Breaks**: Use **`systematic-debugging`** (including `find-polluter.sh` for test-pollution bisection) to reproduce, trace root causes across 4 phases, and lock down a regression test before fixing.
-
-### Phase 5: Verification & Dual-Axis Code Review
-- **Mandatory Quality Gate**: Before claiming any task, bugfix, or branch is complete, run **`verification-before-completion`** — execute the full verification commands fresh and cite the output.
-- **Parallel Dual-Axis Review**: Run **`code-review`** to spawn two parallel sub-agents (**Standards** + Fowler smell baseline vs. **Spec** compliance) against `review-package`, and evaluate incoming review comments rigorously without blind compliance.
-
-### Phase 6: Integration & Delivery
-- **Merge, PR, & Cleanup**: Use **`finishing-a-development-branch`** to verify the full test suite, present integration options (local merge, structured evidence PR with Summary/Evidence/Merge Danger, or keep as-is), and safely clean up `.worktrees/`.
-
----
-
-## Quick Routing Table (All 18 Skills)
-
-| Situation | Skill to Invoke |
-| :--- | :--- |
-| "Which skill or workflow should I use?" / `bbq <shortcut>` | `ask-matt` |
-| "Understand or adopt specs in an existing repo" | `brownfield-adoption` |
-| "Create or update formal `.specify/` specs" | `spec-driven-development` |
-| "Clarify domain terms, `GLOSSARY.md`, or write an ADR" | `domain-modeling` |
-| "Design deep module interfaces and test seams" | `codebase-design` |
-| "Find shallow modules and generate an HTML deepening report" | `improve-codebase-architecture` |
-| "Explore a rough idea or wireframe UI options" | `brainstorming` |
-| "Build a quick throwaway spike to test a state/UI idea" | `prototype` |
-| "Stress-test a plan or design via structured interview" | `grilling` |
-| "Break a spec or plan into `PLAN.md` tasks or issue tickets" | `to-tickets` |
-| "Set up an isolated Git worktree before coding" | `using-git-worktrees` |
-| "Implement a feature or behavior test-first" | `test-driven-development` |
-| "Diagnose a bug, test failure, or flaky test polluter" | `systematic-debugging` |
-| "Execute a multi-task plan with fresh subagents per task" | `subagent-driven-development` |
-| "Execute a multi-task plan inline in this session" | `executing-plans` |
-| "Verify work is truly complete before claiming success" | `verification-before-completion` |
-| "Review a branch/PR along Standards + Spec axes, or handle review feedback" | `code-review` |
-| "Merge branch, open a structured PR, and clean up worktree" | `finishing-a-development-branch` |
-
-## Harness Tool Mappings
-
-For platform-specific subagent dispatch and task tracking conventions, consult:
-- Antigravity CLI (`agy`): `../../references/harness-mappings/antigravity-tools.md`
-- OpenAI Codex CLI (`codex`): `../../references/harness-mappings/codex-tools.md`
-- Claude Code: `../../references/harness-mappings/claude-code-tools.md`
+</section>
+</section>
+</skill>
