@@ -1,5 +1,7 @@
 # `spec-bbq` — Unified Developer Lifecycle Plugin
 
+![Spec BBQ hero](assets/hero.png)
+
 **`spec-bbq`** (`v0.7.0`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** that consolidates the best capabilities of **`spec-kit-codex`**, **`git-bbq`**, and **`superpowers`** into a single, zero-bloat developer suite for **Hermes Agent**, **Pi Coder (`pi`)**, **OpenAI Codex CLI (`codex`)**, and **Antigravity CLI (`agy`) / Antigravity IDE**.
 
 ## Supported Harnesses
