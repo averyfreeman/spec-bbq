@@ -1,6 +1,15 @@
 # `spec-bbq` — Unified Developer Lifecycle Plugin
 
-**`spec-bbq`** (`v0.6.1`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** that consolidates the best capabilities of **`spec-kit-codex`**, **`git-bbq`**, and **`superpowers`** into a single, zero-bloat developer suite for **Antigravity CLI (`agy`)**, **OpenAI Codex CLI (`codex`)**, and **Claude Code**.
+**`spec-bbq`** (`v0.7.0`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** that consolidates the best capabilities of **`spec-kit-codex`**, **`git-bbq`**, and **`superpowers`** into a single, zero-bloat developer suite for **Hermes Agent**, **Pi Coder (`pi`)**, **OpenAI Codex CLI (`codex`)**, and **Antigravity CLI (`agy`) / Antigravity IDE**.
+
+## Supported Harnesses
+
+| Priority | Harness | Installation |
+| :--- | :--- | :--- |
+| **1** | **Hermes Agent** | Symlink `~/.hermes/plugins/spec-bbq -> $HOME/.agents/plugins/spec-bbq` and run `hermes plugins enable spec-bbq` (native Agent Plugins v1 `plugin.json` + `mcp.json`) |
+| **2** | **Pi Coder (`pi`)** | `pi install $HOME/.agents/plugins/spec-bbq` (loads 18 skills + `/bbq-info` extension shim) and `pi mcp add spec-bbq --cwd "$HOME/.agents/plugins/spec-bbq" -- go run "$HOME/.agents/plugins/spec-bbq/cmd/spec-bbq" --plugin-root "$HOME/.agents/plugins/spec-bbq"` |
+| **3** | **Codex CLI (`codex`)** | Register via [Governor](https://github.com/averyfreeman/plugin-governor) or `codex plugin marketplace add` |
+| **4** | **Antigravity CLI (`agy`) & IDE** | Symlink `~/.gemini/config/plugins/spec-bbq -> $HOME/.agents/plugins/spec-bbq` and run `agy plugin enable spec-bbq` |
 
 ---
 
@@ -39,7 +48,7 @@
 Clone the tagged release with both required upstream submodules.
 
 ```bash
-git clone --recurse-submodules --branch v0.6.1 https://github.com/averyfreeman/spec-bbq.git
+git clone --recurse-submodules --branch v0.7.0 https://github.com/averyfreeman/spec-bbq.git
 ```
 
 See [**`docs/USAGE.md`**](docs/USAGE.md) for the complete reference covering:
@@ -61,9 +70,16 @@ See [**`docs/USAGE.md`**](docs/USAGE.md) for the complete reference covering:
 
 ## Verification & Testing
 
-Run the full Go test suite and Antigravity plugin validator:
+Run the full Go test suite, Spec Kit runner check, and plugin validators:
 
 ```bash
 go test -v ./...
+uv run --locked --project . specify --version
+hermes plugins validate .
 agy plugin validate .
 ```
+
+## License & Attribution
+
+Released under the [MIT License](LICENSE) (Copyright (c) 2026 Avery Freeman).
+All upstream projects and submodules (`Git BBQ`, `github/spec-kit`, `spec-kit-brownfield`, `mattpocock/skills`, `obra/superpowers`) are MIT-licensed; see [`NOTICE`](NOTICE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

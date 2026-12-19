@@ -35,7 +35,7 @@ func TestPinnedManifestsAndSubmodules(t *testing.T) {
 	if err := readJSON(filepath.Join(pluginRoot, "plugin.json"), &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Name != "spec-bbq" || manifest.Version != "0.6.1" {
+	if manifest.Name != "spec-bbq" || manifest.Version != "0.7.0" {
 		t.Fatalf("unexpected plugin identity: %+v", manifest)
 	}
 	var presentation struct {
@@ -292,7 +292,7 @@ func TestStdioMCPInitializeListAndCalls(t *testing.T) {
 	}
 	var info pluginInfo
 	decodeStructured(t, infoResult.StructuredContent, &info)
-	if info.Name != "spec-bbq" || info.Version != "0.6.1" || info.UpstreamPins["spec-kit-official"].Ref != "main" || !strings.Contains(info.InitCommand, "--locked") || !info.VersionCompatibilityKnown || !info.BrownfieldCompatible {
+	if info.Name != "spec-bbq" || info.Version != "0.7.0" || info.UpstreamPins["spec-kit-official"].Ref != "main" || !strings.Contains(info.InitCommand, "--locked") || !info.VersionCompatibilityKnown || !info.BrownfieldCompatible {
 		t.Fatalf("unexpected plugin info: %+v", info)
 	}
 

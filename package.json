@@ -1,0 +1,29 @@
+{
+  "name": "spec-bbq",
+  "version": "0.7.0",
+  "description": "Unified engineering lifecycle plugin for Hermes, Pi Coder, Codex, and Antigravity: Spec Kit formal specs, architecture records, and TDD discipline.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Avery Freeman",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/averyfreeman/spec-bbq.git"
+  },
+  "homepage": "https://github.com/averyfreeman/spec-bbq#readme",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "hermes-plugin",
+    "agent-plugins",
+    "spec-bbq",
+    "spec-kit",
+    "tdd"
+  ],
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "pi": {
+    "skills": ["./skills"],
+    "extensions": ["./extensions/spec-bbq-pi.ts"]
+  }
+}
