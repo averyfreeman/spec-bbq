@@ -35,6 +35,8 @@ The bundled Go MCP server (`spec-bbq`) exposes **4 read-only tools** (`readOnlyH
 | **`spec_kit_plugin_info`** | Reports plugin version, pinned upstream Spec Kit (`v1.5.1`) and Brownfield (`v1.0.0`) versions, available workflow names across both suites, and `specify init` command shapes. |*(none)* | JSON metadata containing plugin version, upstream commit/tag pins, workflow catalogs (`official` and `brownfield`), and initialization syntax. |
 | **`spec_kit_workflow_source`** | Loads the exact upstream markdown prompt or template for a single requested Spec Kit workflow stage on demand. | `suite` (`"official"` or `"brownfield"`), `workflow` (e.g., `"specify"`, `"discover"`, `"migrate-feature"`) | Full markdown instructions and template structure for that specific workflow stage, read directly from `upstream/spec-kit-official` or `upstream/spec-kit-brownfield`. |
 
+Run Spec Kit through the project-pinned command, for example `uv run --locked --project "<plugin-root>" specify ...`. Do not invoke a bare global `specify` executable from `PATH`; a global `uv tool` install or an inherited `PYTHONPATH` can shadow the locked `spec-kit-official` submodule. If your shell exports a foreign `PYTHONPATH`, use `env -u PYTHONPATH uv run --locked --project "<plugin-root>" specify ...` or let `governor verify` run it with an isolated environment.
+
 ---
 
 ### 1.3 All 17 Consolidated Skills (Grouped by Lifecycle Phase)
