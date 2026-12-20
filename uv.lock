@@ -885,7 +885,7 @@ requires-dist = [{ name = "specify-cli", directory = "upstream/spec-kit-official
 
 [[package]]
 name = "specify-cli"
-version = "1.5.1.dev0"
+version = "1.5.1"
 source = { directory = "upstream/spec-kit-official" }
 dependencies = [
     { name = "click" },

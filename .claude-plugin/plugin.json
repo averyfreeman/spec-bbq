@@ -1,6 +1,6 @@
 {
   "name": "spec-bbq",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Unified engineering lifecycle: Spec Kit formal specs, Matt Pocock architecture records, and Superpowers TDD discipline.",
   "author": {
     "name": "Avery Freeman",

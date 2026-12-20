@@ -35,7 +35,7 @@ func TestPinnedManifestsAndSubmodules(t *testing.T) {
 	if err := readJSON(filepath.Join(pluginRoot, "plugin.json"), &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Name != "spec-bbq" || manifest.Version != "0.8.0" {
+	if manifest.Name != "spec-bbq" || manifest.Version != "0.8.1" {
 		t.Fatalf("unexpected plugin identity: %+v", manifest)
 	}
 	var presentation struct {
@@ -170,7 +170,7 @@ func TestWorkflowNamesAndSourceAllowlist(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if source.Ref != "main" || !strings.Contains(source.Content, "Create or update the feature specification") {
+	if source.Ref != "v1.5.1" || !strings.Contains(source.Content, "Create or update the feature specification") {
 		t.Fatalf("unexpected pinned specify source: ref=%s, bytes=%d", source.Ref, len(source.Content))
 	}
 	_, _, err = handler(context.Background(), nil, workflowInput{Name: "../../etc/passwd"})
@@ -198,7 +198,7 @@ func TestWorkflowNamesAndSourceAllowlist(t *testing.T) {
 
 func TestPinnedBrownfieldVersionCompatibility(t *testing.T) {
 	compatibility := inspectCompatibility(fixturePluginRoot(t))
-	if !compatibility.CompatibilityKnown || !compatibility.BrownfieldCompatible || compatibility.SpecKitVersion != "1.5.1.dev0" || compatibility.BrownfieldMinimum != "0.4.0" {
+	if !compatibility.CompatibilityKnown || !compatibility.BrownfieldCompatible || compatibility.SpecKitVersion != "1.5.1" || compatibility.BrownfieldMinimum != "0.4.0" {
 		t.Fatalf("unexpected Brownfield compatibility result: %+v", compatibility)
 	}
 	current, err := parseSemanticVersion("0.3.9")
@@ -292,7 +292,7 @@ func TestStdioMCPInitializeListAndCalls(t *testing.T) {
 	}
 	var info pluginInfo
 	decodeStructured(t, infoResult.StructuredContent, &info)
-	if info.Name != "spec-bbq" || info.Version != "0.8.0" || info.UpstreamPins["spec-kit-official"].Ref != "main" || !strings.Contains(info.InitCommand, "--locked") || !info.VersionCompatibilityKnown || !info.BrownfieldCompatible {
+	if info.Name != "spec-bbq" || info.Version != "0.8.1" || info.UpstreamPins["spec-kit-official"].Ref != "v1.5.1" || !strings.Contains(info.InitCommand, "--locked") || !info.VersionCompatibilityKnown || !info.BrownfieldCompatible {
 		t.Fatalf("unexpected plugin info: %+v", info)
 	}
 

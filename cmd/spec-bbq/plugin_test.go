@@ -62,7 +62,7 @@ func TestMultiHarnessManifestsAndLogo(t *testing.T) {
 	if err := readJSON(filepath.Join(root, "plugin.json"), &rootManifest); err != nil {
 		t.Fatalf("read plugin.json: %v", err)
 	}
-	if rootManifest.Name != "spec-bbq" || rootManifest.Version != "0.8.0" {
+	if rootManifest.Name != "spec-bbq" || rootManifest.Version != "0.8.1" {
 		t.Fatalf("unexpected root manifest identity: %+v", rootManifest)
 	}
 	if len(rootManifest.Description) == 0 || len(rootManifest.Description) > 160 {

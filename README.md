@@ -2,7 +2,7 @@
 
 ![Spec BBQ hero](assets/hero.png)
 
-**`spec-bbq`** (`v0.8.0`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** for **Hermes Agent**, **Pi Coder (`pi`)**, **OpenAI Codex CLI (`codex`)**, and **Antigravity CLI (`agy`) / Antigravity IDE**. It combines Spec Kit formal specs, Matt Pocock architecture records, and Superpowers TDD and debugging discipline. Ticket slicing and queued execution live in the companion [`task-runner`](https://github.com/averyfreeman/task-runner) plugin.
+**`spec-bbq`** (`v0.8.1`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman** for **Hermes Agent**, **Pi Coder (`pi`)**, **OpenAI Codex CLI (`codex`)**, and **Antigravity CLI (`agy`) / Antigravity IDE**. It combines Spec Kit formal specs, Matt Pocock architecture records, and Superpowers TDD and debugging discipline. Ticket slicing and queued execution live in the companion [`task-runner`](https://github.com/averyfreeman/task-runner) plugin.
 
 ## Supported Harnesses
 
@@ -49,7 +49,7 @@
 Clone the tagged release with both required upstream submodules.
 
 ```bash
-git clone --recurse-submodules --branch v0.8.0 https://github.com/averyfreeman/spec-bbq.git
+git clone --recurse-submodules --branch v0.8.1 https://github.com/averyfreeman/spec-bbq.git
 ```
 
 See [`docs/USAGE.md`](docs/USAGE.md) for the complete reference covering MCP tools, all 17 skills, companion scripts, workflows, pipelines, and shortcuts.

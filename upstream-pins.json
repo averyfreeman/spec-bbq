@@ -1,8 +1,8 @@
 {
   "spec-kit-official": {
     "url": "https://github.com/github/spec-kit.git",
-    "ref": "main",
-    "commit": "425e9b14305d3e19547f36b9371c849c96fe6a74"
+    "ref": "v1.5.1",
+    "commit": "76b80b5f439b7413978c2b28c752a09f92918b3e"
   },
   "spec-kit-brownfield": {
     "url": "https://github.com/Quratulain-bilal/spec-kit-brownfield.git",

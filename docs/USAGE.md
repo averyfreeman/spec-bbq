@@ -1,7 +1,7 @@
 # `spec-bbq` Usage Guide, Workflows, Pipelines & Shortcuts
 
-`spec-bbq` (`v0.8.0`) unifies three developer methodologies into a single, zero-overlap plugin:
-1. **GitHub Spec Kit (`v1.3.2` + Brownfield `v1.0.0`)** — Formal `.specify/` constitutions, specifications, plans, and read-only brownfield codebase discovery.
+`spec-bbq` (`v0.8.1`) unifies three developer methodologies into a single, zero-overlap plugin:
+1. **GitHub Spec Kit (`v1.5.1` + Brownfield `v1.0.0`)** — Formal `.specify/` constitutions, specifications, plans, and read-only brownfield codebase discovery.
 2. **Git BBQ (Matt Pocock Architecture & Review Suite)** — Domain modeling (`GLOSSARY.md`), Architecture Decision Records (`docs/adr/`), John Ousterhout deep-module analysis, Socratic design grilling, tracer-bullet task slicing, and dual-axis code reviews.
 3. **Superpowers (`v5.0.7` Execution & Quality Engine)** — Optional Git worktree isolation, strict Red-Green-Refactor TDD, 4-phase systematic debugging, and fresh-context subagent execution ledgers.
 
@@ -32,7 +32,7 @@ The bundled Go MCP server (`spec-bbq`) exposes **4 read-only tools** (`readOnlyH
 | :--- | :--- | :--- | :--- |
 | **`spec_kit_project_status`** | Inspects a repository to determine whether `.specify/` is initialized, whether the repo is greenfield or brownfield, and which workflow (`brownfield-adoption` vs. `spec-driven-development`) fits best. | `repo_path` (optional string, defaults to `.`) | JSON status report: git branch/cleanliness, `.specify/` presence, existing `specs/` count, language/framework markers, and recommended entry skill. |
 | **`spec_kit_check_environment`** | Audits local developer tooling required by `spec-bbq` and Spec Kit (`git`, `uv`, `python3`, `specify`, `gh`, `go`, and pinned upstream submodules). | `repo_path` (optional string, defaults to `.`) | JSON readiness checklist with version strings, binary paths, and upstream submodule commit verification against `upstream-pins.json`. |
-| **`spec_kit_plugin_info`** | Reports plugin version, pinned upstream Spec Kit (`v1.3.2`) and Brownfield (`v1.0.0`) versions, available workflow names across both suites, and `specify init` command shapes. |*(none)* | JSON metadata containing plugin version, upstream commit/tag pins, workflow catalogs (`official` and `brownfield`), and initialization syntax. |
+| **`spec_kit_plugin_info`** | Reports plugin version, pinned upstream Spec Kit (`v1.5.1`) and Brownfield (`v1.0.0`) versions, available workflow names across both suites, and `specify init` command shapes. |*(none)* | JSON metadata containing plugin version, upstream commit/tag pins, workflow catalogs (`official` and `brownfield`), and initialization syntax. |
 | **`spec_kit_workflow_source`** | Loads the exact upstream markdown prompt or template for a single requested Spec Kit workflow stage on demand. | `suite` (`"official"` or `"brownfield"`), `workflow` (e.g., `"specify"`, `"discover"`, `"migrate-feature"`) | Full markdown instructions and template structure for that specific workflow stage, read directly from `upstream/spec-kit-official` or `upstream/spec-kit-brownfield`. |
 
 ---

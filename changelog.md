@@ -1,5 +1,10 @@
 # `spec-bbq` Changelog
 
+## v0.8.1
+
+- Pin official Spec Kit to `v1.5.1` (`76b80b5f`).
+- Refresh locked CLI metadata for the `1.5.1` release.
+
 ## v0.8.0
 
 - Move `to-tickets` to the companion `task-runner` plugin and hand off execution to `task-runner:run-tasks`.

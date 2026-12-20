@@ -19,7 +19,7 @@ export default function (pi: PiExtensionAPI) {
     description: "Show Spec BBQ plugin status, lifecycle shortcuts, and MCP setup",
     handler: async (_args, ctx) => {
       ctx.ui.notify(
-        "Spec BBQ (v0.8.0) active: 17 Markdown lifecycle skills loaded. Companion plugins: task-runner (to-tickets, run-tasks), spit-roast (blueprint). Shortcuts: bbq discover | bbq ideate | bbq ship | bbq revise | bbq fix. Register MCP with: pi mcp add spec-bbq --cwd <plugin-root> -- go run <plugin-root>/cmd/spec-bbq --plugin-root <plugin-root>",
+        "Spec BBQ (v0.8.1) active: 17 Markdown lifecycle skills loaded. Companion plugins: task-runner (to-tickets, run-tasks), spit-roast (blueprint). Shortcuts: bbq discover | bbq ideate | bbq ship | bbq revise | bbq fix. Register MCP with: pi mcp add spec-bbq --cwd <plugin-root> -- go run <plugin-root>/cmd/spec-bbq --plugin-root <plugin-root>",
         "info",
       );
     },
