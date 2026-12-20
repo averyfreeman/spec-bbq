@@ -3,8 +3,6 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
-	"encoding/xml"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,7 +14,7 @@ import (
 
 const maxSkillBytes = 20000
 
-var expectedEighteenSkills = []string{
+var expectedSeventeenSkills = []string{
 	"ask-matt",
 	"brainstorming",
 	"brownfield-adoption",
@@ -32,7 +30,6 @@ var expectedEighteenSkills = []string{
 	"subagent-driven-development",
 	"systematic-debugging",
 	"test-driven-development",
-	"to-tickets",
 	"using-git-worktrees",
 	"verification-before-completion",
 }
@@ -65,7 +62,7 @@ func TestMultiHarnessManifestsAndLogo(t *testing.T) {
 	if err := readJSON(filepath.Join(root, "plugin.json"), &rootManifest); err != nil {
 		t.Fatalf("read plugin.json: %v", err)
 	}
-	if rootManifest.Name != "spec-bbq" || rootManifest.Version != "0.7.0" {
+	if rootManifest.Name != "spec-bbq" || rootManifest.Version != "0.8.0" {
 		t.Fatalf("unexpected root manifest identity: %+v", rootManifest)
 	}
 	if len(rootManifest.Description) == 0 || len(rootManifest.Description) > 160 {
@@ -110,7 +107,7 @@ func TestMultiHarnessManifestsAndLogo(t *testing.T) {
 	}
 }
 
-func TestEighteenCuratedSkillsAndByteBudget(t *testing.T) {
+func TestSeventeenCuratedSkillsAndByteBudget(t *testing.T) {
 	root := fixturePluginRoot(t)
 	skillsDir := filepath.Join(root, "skills")
 
@@ -127,12 +124,12 @@ func TestEighteenCuratedSkillsAndByteBudget(t *testing.T) {
 	}
 	sort.Strings(actual)
 
-	if len(actual) != len(expectedEighteenSkills) {
-		t.Fatalf("skill count = %d (%v), want %d (%v)", len(actual), actual, len(expectedEighteenSkills), expectedEighteenSkills)
+	if len(actual) != len(expectedSeventeenSkills) {
+		t.Fatalf("skill count = %d (%v), want %d (%v)", len(actual), actual, len(expectedSeventeenSkills), expectedSeventeenSkills)
 	}
-	for i := range expectedEighteenSkills {
-		if actual[i] != expectedEighteenSkills[i] {
-			t.Errorf("skill[%d] = %q, want %q", i, actual[i], expectedEighteenSkills[i])
+	for i := range expectedSeventeenSkills {
+		if actual[i] != expectedSeventeenSkills[i] {
+			t.Errorf("skill[%d] = %q, want %q", i, actual[i], expectedSeventeenSkills[i])
 		}
 	}
 
@@ -173,43 +170,18 @@ func TestEighteenCuratedSkillsAndByteBudget(t *testing.T) {
 	}
 }
 
-func readSkillXML(data []byte) ([]byte, string, error) {
+func readSkillProse(data []byte) ([]byte, error) {
 	if bytes.HasPrefix(data, []byte("---\n")) {
 		_, body, found := bytes.Cut(data[4:], []byte("\n---\n"))
 		if !found {
-			return nil, "", io.ErrUnexpectedEOF
+			return nil, os.ErrInvalid
 		}
-		data = body
+		return body, nil
 	}
-	var root struct {
-		XMLName xml.Name
-		Body    []byte `xml:",innerxml"`
-	}
-	decoder := xml.NewDecoder(bytes.NewReader(data))
-	if err := decoder.Decode(&root); err != nil {
-		return nil, "", err
-	}
-	if len(bytes.TrimSpace(data[decoder.InputOffset():])) != 0 {
-		return nil, "", &xml.SyntaxError{Msg: "unexpected content after the root element"}
-	}
-
-	var prose bytes.Buffer
-	body := xml.NewDecoder(bytes.NewReader(root.Body))
-	for {
-		token, err := body.Token()
-		if err == io.EOF {
-			return prose.Bytes(), root.XMLName.Local, nil
-		}
-		if err != nil {
-			return nil, "", err
-		}
-		if text, ok := token.(xml.CharData); ok {
-			prose.Write(text)
-		}
-	}
+	return data, nil
 }
 
-func TestSkillDocumentsAreXML(t *testing.T) {
+func TestSkillDocumentsAreMarkdown(t *testing.T) {
 	root := fixturePluginRoot(t)
 	for _, directory := range []string{"skills", filepath.Join("references", "harness-mappings")} {
 		err := filepath.WalkDir(filepath.Join(root, directory), func(path string, entry os.DirEntry, walkErr error) error {
@@ -220,12 +192,18 @@ func TestSkillDocumentsAreXML(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			expected := "document"
-			if entry.Name() == "SKILL.md" {
-				expected = "skill"
+			if bytes.Contains(data, []byte("<skill")) || bytes.Contains(data, []byte("<step")) || bytes.Contains(data, []byte("<overview")) {
+				t.Errorf("%s: XML skill markup must be converted to Markdown", path)
 			}
-			if _, actual, err := readSkillXML(data); err != nil || actual != expected {
-				t.Errorf("%s: expected <%s>, got <%s> (%v)", path, expected, actual, err)
+			if entry.Name() == "SKILL.md" {
+				body, err := readSkillProse(data)
+				if err != nil {
+					t.Errorf("%s: invalid frontmatter: %v", path, err)
+					return nil
+				}
+				if !bytes.Contains(body, []byte("\n## ")) && !bytes.Contains(body, []byte("\n### ")) {
+					t.Errorf("%s: missing Markdown heading", path)
+				}
 			}
 			return nil
 		})
@@ -258,7 +236,7 @@ func TestSkillsKeepWritesBehindApproval(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		prose, _, err := readSkillXML(content)
+		prose, err := readSkillProse(content)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -359,7 +337,7 @@ func TestAgyPluginValidateIntegration(t *testing.T) {
 		t.Fatalf("agy plugin validate failed: %v\n%s", err, out)
 	}
 	output := string(out)
-	if !strings.Contains(output, "skills 18") || !strings.Contains(output, "mcpServers 1") || !strings.Contains(output, "Validation passed") {
+	if !strings.Contains(output, "skills 17") || !strings.Contains(output, "mcpServers 1") || !strings.Contains(output, "Validation passed") {
 		t.Errorf("unexpected agy plugin validate output:\n%s", output)
 	}
 }
@@ -368,7 +346,7 @@ func TestNoDisabledModelInvocationAndOpenAIYAML(t *testing.T) {
 	root := fixturePluginRoot(t)
 	skillsDir := filepath.Join(root, "skills")
 
-	for _, skill := range expectedEighteenSkills {
+	for _, skill := range expectedSeventeenSkills {
 		skillMD := filepath.Join(skillsDir, skill, "SKILL.md")
 		data, err := os.ReadFile(skillMD)
 		if err != nil {
@@ -461,7 +439,8 @@ func TestUsageDocumentation(t *testing.T) {
 		"bbq extend",
 		"bbq deepen",
 	}
-	requiredTokens = append(requiredTokens, expectedEighteenSkills...)
+	requiredTokens = append(requiredTokens, expectedSeventeenSkills...)
+	requiredTokens = append(requiredTokens, "task-runner", "run-tasks", "blueprint")
 
 	for _, token := range requiredTokens {
 		if !strings.Contains(content, token) {

@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "spec-bbq",
   "displayName": "Spec BBQ",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Unified engineering lifecycle: Spec Kit formal specs, Matt Pocock architecture records, and Superpowers TDD discipline.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
@@ -14,7 +14,6 @@
   "keywords": [
     "spec-bbq",
     "spec-kit",
-    "git-bbq",
     "tdd",
     "debugging",
     "architecture",

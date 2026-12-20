@@ -1,9 +1,11 @@
 # `spec-bbq` Usage Guide, Workflows, Pipelines & Shortcuts
 
-`spec-bbq` (`v0.5.0`) unifies three developer methodologies into a single, zero-overlap plugin:
+`spec-bbq` (`v0.8.0`) unifies three developer methodologies into a single, zero-overlap plugin:
 1. **GitHub Spec Kit (`v1.3.2` + Brownfield `v1.0.0`)** — Formal `.specify/` constitutions, specifications, plans, and read-only brownfield codebase discovery.
 2. **Git BBQ (Matt Pocock Architecture & Review Suite)** — Domain modeling (`GLOSSARY.md`), Architecture Decision Records (`docs/adr/`), John Ousterhout deep-module analysis, Socratic design grilling, tracer-bullet task slicing, and dual-axis code reviews.
-3. **Superpowers (`v5.0.7` Execution & Quality Engine)** — Isolated Git worktrees, strict Red-Green-Refactor TDD, 4-phase systematic debugging, and fresh-context subagent execution ledgers.
+3. **Superpowers (`v5.0.7` Execution & Quality Engine)** — Optional Git worktree isolation, strict Red-Green-Refactor TDD, 4-phase systematic debugging, and fresh-context subagent execution ledgers.
+
+**Companion plugins:** `task-runner` owns `to-tickets` and `run-tasks` (a worktree-free local queue in `.task-runner/queue.json`). `spit-roast` owns `blueprint`, which optionally writes `docs/blueprints/README.md`. Current checkout is the default; worktrees are used only for explicit branch plus PR isolation or parallel work.
 
 ---
 
@@ -11,7 +13,7 @@
 
 ### 1.1 How Invocation Works Across Harnesses
 
-`spec-bbq` is designed for **slash-free, natural-language chaining** across **Antigravity CLI (`agy`)**, **OpenAI Codex CLI (`codex`)**, and **Claude Code (`claude`)**. Because all 18 skills allow implicit model invocation and expose `agents/openai.yaml` metadata, you never have to memorize or manually type `/skill-name` between steps.
+`spec-bbq` is designed for **slash-free, natural-language chaining** across **Antigravity CLI (`agy`)**, **OpenAI Codex CLI (`codex`)**, and **Claude Code (`claude`)**. Because all 17 skills allow implicit model invocation and expose `agents/openai.yaml` metadata, you never have to memorize or manually type `/skill-name` between steps.
 
 | Invocation Style | How to Trigger It | Example |
 | :--- | :--- | :--- |
@@ -35,7 +37,7 @@ The bundled Go MCP server (`spec-bbq`) exposes **4 read-only tools** (`readOnlyH
 
 ---
 
-### 1.3 All 18 Consolidated Skills (Grouped by Lifecycle Phase)
+### 1.3 All 17 Consolidated Skills (Grouped by Lifecycle Phase)
 
 Every skill lives under `skills/<name>/SKILL.md` with companion prompt templates, references, and scripts.
 
@@ -43,7 +45,7 @@ Every skill lives under `skills/<name>/SKILL.md` with companion prompt templates
 
 | Skill | What It Is Used For | Key Artifacts Read / Written | How to Invoke |
 | :--- | :--- | :--- | :--- |
-| **`ask-matt`** | Central workflow router and dispatcher for `bbq <shortcut>` pipelines across all 18 skills. | Reads repo state via `spec_kit_project_status`; routes to Phase 1–6 skills. | `"Which skill fits my situation?"` or any `bbq <shortcut>` phrase (`bbq discover`, `bbq ship`, `bbq revise`, etc.) |
+| **`ask-matt`** | Central workflow router and dispatcher for `bbq <shortcut>` pipelines across all 17 skills. | Reads repo state via `spec_kit_project_status`; routes to Phase 1–6 skills. | `"Which skill fits my situation?"` or any `bbq <shortcut>` phrase (`bbq discover`, `bbq ship`, `bbq revise`, etc.) |
 | **`brownfield-adoption`** | Understands an existing/legacy codebase without mutating source code, extracts conventions into `.specify/`, audits feature completeness, and migrates undocumented features into formal specs. | Calls `spec_kit_project_status` & `spec_kit_workflow_source("brownfield", ...)`; writes `.specify/memory/constitution.md` and `specs/<feature>/`. | `bbq adopt` or `"Run brownfield-adoption to scan this repository and extract its architecture conventions."` |
 | **`domain-modeling`** | Builds and sharpens the project's Ubiquitous Language glossary and records hard-to-reverse architectural choices as ADRs. | Reads/writes `GLOSSARY.md` (or `CONTEXT.md`) and `docs/adr/NNNN-<slug>.md`. | `"Use domain-modeling to define our core domain terms in GLOSSARY.md and record an ADR for..."` |
 | **`codebase-design`** | Provides John Ousterhout's deep-module design vocabulary (module depth, interface vs. implementation size, seams, adapters, information hiding). | Consulted by `improve-codebase-architecture`, `grilling`, and `code-review`. | `"Use codebase-design to evaluate where the test seam and interface boundary should sit for..."` |
@@ -53,7 +55,7 @@ Every skill lives under `skills/<name>/SKILL.md` with companion prompt templates
 
 | Skill | What It Is Used For | Key Artifacts Read / Written | How to Invoke |
 | :--- | :--- | :--- | :--- |
-| **`brainstorming`** | Explores what you want to build and why before any code is written, lays out 2–3 concrete approaches with trade-offs, offers a live browser visual companion for UI/diagram mockups, and writes an approved design doc. | Writes `docs/specs/YYYY-MM-DD-<topic>-design.md` and optional mockups in `.bbq/brainstorm/`. Hands off to `spec-driven-development` or `to-tickets`. | `bbq ideate <idea>` or `"Let's brainstorm approaches for adding real-time notifications."` |
+| **`brainstorming`** | Explores what you want to build and why before any code is written, lays out 2–3 concrete approaches with trade-offs, offers a live browser visual companion for UI/diagram mockups, and writes an approved design doc. | Writes `docs/specs/YYYY-MM-DD-<topic>-design.md` and optional mockups in `.bbq/brainstorm/`. Hands off to `spec-driven-development` or `task-runner:to-tickets`. | `bbq ideate <idea>` or `"Let's brainstorm approaches for adding real-time notifications."` |
 | **`prototype`** | Builds a fast, disposable runnable spike on a `prototype/<name>` branch to answer a specific state-model or UI design question before committing to a spec. | Creates throwaway commits on `prototype/<name>`; findings feed back into `brainstorming` or `grilling`. | `"Use prototype to build a throwaway spike testing whether this state machine handles reconnects."` |
 | **`grilling`** | Relentlessly interviews you in structured rounds across the design decision tree, surfacing unstated assumptions, failure modes, and edge cases, and locking settled decisions into `GLOSSARY.md` and `docs/adr/`. | Updates `docs/specs/*-design.md`, `GLOSSARY.md`, and `docs/adr/NNNN-*.md`. | `"Grill me on this design doc until every open architectural question is settled."` |
 
@@ -61,14 +63,14 @@ Every skill lives under `skills/<name>/SKILL.md` with companion prompt templates
 
 | Skill | What It Is Used For | Key Artifacts Read / Written | How to Invoke |
 | :--- | :--- | :--- | :--- |
-| **`spec-driven-development`** | Runs the formal GitHub Spec Kit lifecycle (`constitution` → `specify` → `clarify` → `plan` → `tasks` → `analyze` → `checklist`) using the locked `specify` CLI and on-demand MCP prompts. | Reads/writes `.specify/`, `specs/<feature>/spec.md`, `specs/<feature>/plan.md`, and `specs/<feature>/tasks.md`. | `"Use spec-driven-development to create a formal specification and implementation plan for..."` |
-| **`to-tickets`** | Converts an approved design doc or Spec Kit specification into dependency-ordered tracer-bullet tasks. Supports **Mode A (`PLAN.md` with `### Task N:` blocks)** for immediate automated execution and **Mode B (Issue Tracker / `.scratch/<feature>/issues/`)** for team backlog export. | Writes `PLAN.md` (`### Task 1:`, `### Task 2:`, ...) or `.scratch/<feature>/issues/NNN-*.md`. | `"Break this specification into a tracer-bullet PLAN.md using to-tickets."` |
+| **`spec-driven-development`** | Runs the formal GitHub Spec Kit lifecycle (`constitution` → `specify` → `clarify` → optional `spit-roast:blueprint` → `plan` → `tasks` → `analyze` → `checklist`) using the locked `specify` CLI and on-demand MCP prompts. | Reads/writes `.specify/`, `specs/<feature>/spec.md`, `specs/<feature>/plan.md`, and `specs/<feature>/tasks.md`; optional `docs/blueprints/README.md`. | `"Use spec-driven-development to create a formal specification and implementation plan for..."` |
+| **`task-runner:to-tickets`** | Converts an approved design doc or Spec Kit specification into dependency-ordered tracer-bullet tasks. Supports **Mode A (`PLAN.md` with `### Task N:` blocks)** for immediate automated execution and **Mode B (Issue Tracker / `.scratch/<feature>/issues/`)** for team backlog export. | Writes `PLAN.md` (`### Task 1:`, `### Task 2:`, ...) or `.scratch/<feature>/issues/NNN-*.md`. | `"Break this specification into a tracer-bullet PLAN.md using task-runner:to-tickets."` |
 
 #### Phase 4: Isolated TDD Implementation & Debugging
 
 | Skill | What It Is Used For | Key Artifacts Read / Written | How to Invoke |
 | :--- | :--- | :--- | :--- |
-| **`using-git-worktrees`** | Creates or verifies an isolated Git worktree (preferring `.worktrees/<branch>`), verifies `.gitignore` safety, and runs baseline project setup/tests before implementation begins. | Creates `.worktrees/<branch>/` and verifies clean baseline test suite. | Automatically invoked at the start of `subagent-driven-development` and `executing-plans`, or `"Set up an isolated git worktree for this feature."` |
+| **`using-git-worktrees`** | Creates or inspects a linked Git worktree only when the user asks for branch plus PR isolation or parallel work. The default is the current checkout. | Optional `.worktrees/<branch>/` when requested. | Explicit request only, or `"Set up an isolated git worktree for this feature."` |
 | **`subagent-driven-development`** | Executes `PLAN.md` by dispatching a fresh implementer subagent per task, a per-task reviewer (spec compliance + code quality) after each task, a bounded fix loop, and a final whole-branch review. | Uses `.bbq/sdd/<plan>/progress.md`, `task-N-brief.md`, `task-N-report.md`, and `review-<base>..<head>.diff`. | `"Execute PLAN.md using subagent-driven-development."` |
 | **`executing-plans`** | Executes `PLAN.md` task-by-task inline within the current session using the same `.bbq/sdd/<plan>/progress.md` ledger and TDD completion contracts, followed by one fresh whole-branch review at the end. | Uses `.bbq/sdd/<plan>/progress.md`, `task-N-brief.md`, and `task-N-test.log`. | `"Execute PLAN.md inline in this session using executing-plans."` |
 | **`test-driven-development`** | Enforces strict Red-Green-Refactor discipline on every task and bugfix: write the failing test first, watch it fail for the expected reason, write minimal passing code, and refactor. | Governs all test and implementation commits across Phase 4. | Loaded automatically by `subagent-driven-development` and `executing-plans`, or `"Implement this function using test-driven-development."` |
@@ -162,7 +164,7 @@ Below are **8 practical runbooks** mapped to the most common engineering scenari
   ```
 - **Step-by-Step Progression across all 6 Phases**:
   1. **Phase 1–2 (Ideate & Grill)**: `brainstorming` → `docs/specs/YYYY-MM-DD-<topic>-design.md` (**Human Gate 1: Approve Design**) → `grilling` + `domain-modeling` (`GLOSSARY.md`, `docs/adr/`).
-  2. **Phase 3 (Specify & Slice)**: `spec-driven-development` (`specs/<feature>/spec.md` + `plan.md`) → `to-tickets` (Mode A) generates root `PLAN.md` with self-contained `### Task N:` blocks (**Human Gate 2: Approve Plan & Execution Mode**).
+  2. **Phase 3 (Specify & Slice)**: `spec-driven-development` (`specs/<feature>/spec.md` + `plan.md`) → `task-runner:to-tickets` (Mode A) generates root `PLAN.md` with self-contained `### Task N:` blocks (**Human Gate 2: Approve Plan & Execution Mode**).
   3. **Phase 4 (Isolated TDD Execution)**:
      - `using-git-worktrees` creates `.worktrees/<feature-branch>` and verifies clean baseline tests.
      - `subagent-driven-development` (or `executing-plans` for single-session inline execution) runs `sdd-workspace`, extracts per-task briefs via `task-brief`, enforces strict Red-Green-Refactor (`test-driven-development`), and records every completed task and ruling in `.bbq/sdd/<plan>/progress.md`.
@@ -225,7 +227,7 @@ Below are **8 practical runbooks** mapped to the most common engineering scenari
      - Calls `spec_kit_workflow_source("brownfield", "discover")` and `"constitution"` to document the repo's real tech stack, testing conventions, and architectural boundaries in `.specify/memory/constitution.md`, then validates with `"validate"`.
   2. **Feature Audit & Spec Migration (`brownfield-adoption`)**:
      - Runs the `"feature-audit"` and `"migrate-feature"` stages to reverse-engineer existing behavior into `specs/<feature>/spec.md` and explicitly highlight **incomplete requirements, missing edge-case handling, and untested paths**.
-  3. **Gap Slicing & TDD Completion (`to-tickets` → `subagent-driven-development` / `executing-plans`)**:
+  3. **Gap Slicing & TDD Completion (`task-runner:to-tickets` → `subagent-driven-development` / `executing-plans`)**:
      - Slices the identified completeness gaps into `PLAN.md` (`### Task N:` blocks) and implements every missing requirement with strict TDD in an isolated worktree.
 
 ---
@@ -243,7 +245,7 @@ Below are **8 practical runbooks** mapped to the most common engineering scenari
      - Reads `.specify/memory/constitution.md`, `GLOSSARY.md`, and `docs/adr/` (bootstrapping them via `brownfield-adoption` if absent) so the new feature uses existing domain terms and seams.
   2. **Focused Grilling & Delta Specification (`grilling` + `spec-driven-development`)**:
      - Resolves how the new feature interacts with existing modules, updates `GLOSSARY.md` / `docs/adr/` if new architectural seams are introduced, and writes `specs/<new-feature>/spec.md` and `plan.md`.
-  3. **Tracer-Bullet Slicing & Worktree TDD (`to-tickets` → `using-git-worktrees` → `subagent-driven-development`)**:
+  3. **Tracer-Bullet Slicing & Worktree TDD (`task-runner:to-tickets` → `using-git-worktrees` → `subagent-driven-development`)**:
      - Generates `PLAN.md`, creates `.worktrees/<feature-branch>`, and executes each task test-first with per-task spec/quality reviews.
   4. **Dual-Axis Review & PR (`code-review` → `finishing-a-development-branch`)**:
      - Verifies the extension neither violates existing ADRs/constitution nor introduces code smells, then opens a structured PR.
@@ -263,7 +265,7 @@ Below are **8 practical runbooks** mapped to the most common engineering scenari
      - Analyzes module depth (interface complexity vs. hidden implementation) using John Ousterhout's deep-module principles and generates `.scratch/architecture-report.html` ranking shallow/coupled modules and proposing consolidated interfaces.
   2. **Boundary Selection & ADR (`domain-modeling`)**:
      - Once you pick which module cluster to deepen, records the new boundary contract and test seam in `docs/adr/NNNN-deepen-<module>.md`.
-  3. **Seam-First Refactoring (`to-tickets` → `using-git-worktrees` → `test-driven-development`)**:
+  3. **Seam-First Refactoring (`task-runner:to-tickets` → `using-git-worktrees` → `test-driven-development`)**:
      - Slices the refactoring into `PLAN.md` tasks that write boundary tests at the new deep interface seam *first* (replacing brittle internal mock-heavy tests), consolidates the implementation behind the interface, and verifies with `verification-before-completion` and `code-review`.
 
 ---
@@ -295,7 +297,7 @@ flowchart TD
         DD --> SDD_SPEC
         GL --> SDD_SPEC
         SDD_SPEC --> SPECS["specs/<feature>/spec.md + plan.md"]
-        SPECS --> TT["to-tickets (Mode A)"]
+        SPECS --> TT["task-runner:to-tickets (Mode A)"]
         TT --> PLAN["PLAN.md (### Task N: blocks)"]
     end
 
@@ -350,8 +352,8 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | `brainstorming` (+ optional `scripts/start-server.sh`) | User prompt + repo recon | `.bbq/brainstorm/<session>/` mockups + `docs/specs/YYYY-MM-DD-<topic>-design.md` | Waits for user approval of design doc, then invokes `grilling` or `spec-driven-development`. |
 | **2** | `prototype` *(optional)* | Open technical question from Step 1 | Disposable commits on `prototype/<slug>` branch | Returns empirical findings to `brainstorming` / `grilling`. |
-| **3** | `grilling` + `domain-modeling` | `docs/specs/YYYY-MM-DD-<topic>-design.md` | Updated `GLOSSARY.md` + `docs/adr/NNNN-<decision>.md` | Invokes `spec-driven-development` or `to-tickets`. |
-| **4** | `spec-driven-development` + `to-tickets` | Design doc + `GLOSSARY.md` + `docs/adr/` | `specs/<feature>/spec.md`, `specs/<feature>/plan.md`, and root `PLAN.md` (`### Task N:`) | Invokes `using-git-worktrees` → `subagent-driven-development` or `executing-plans`. |
+| **3** | `grilling` + `domain-modeling` | `docs/specs/YYYY-MM-DD-<topic>-design.md` | Updated `GLOSSARY.md` + `docs/adr/NNNN-<decision>.md` | Invokes `spec-driven-development` or `task-runner:to-tickets`. |
+| **4** | `spec-driven-development` + `task-runner:to-tickets` | Design doc + `GLOSSARY.md` + `docs/adr/` | `specs/<feature>/spec.md`, `specs/<feature>/plan.md`, and root `PLAN.md` (`### Task N:`) | Invokes `using-git-worktrees` → `subagent-driven-development` or `executing-plans`. |
 
 #### Pipeline C: Autonomous Subagent TDD Execution Pipeline (`subagent-driven-development`)
 
@@ -413,11 +415,11 @@ When you want lower token cost (one session context + one final reviewer instead
 
 ### 4.1 How `spec-bbq` Eliminates `/forward-slash` Overhead with Zero Token Bloat
 
-Previously, multi-skill workflows required users to manually type `/brainstorming`, `/grilling`, `/to-tickets`, `/improve-codebase-architecture`, etc. at every transition because several upstream skills set `disable-model-invocation: true` or pointed to legacy skill names (`superpowers:writing-plans`, `superpowers:requesting-code-review`).
+Previously, multi-skill workflows required users to manually type `/brainstorming`, `/grilling`, `/task-runner:to-tickets`, `/improve-codebase-architecture`, etc. at every transition because several upstream skills set `disable-model-invocation: true` or pointed to legacy skill names (`superpowers:writing-plans`, `superpowers:requesting-code-review`).
 
 `spec-bbq` eliminates interactive slash-command friction through three architectural mechanisms—**without** adding an `always_on` `rules/AGENTS.md` file (preserving **0 baseline prompt token overhead** when idle):
-1. **All 18 Skills Are Model-Invocable**: Every skill has `disable-model-invocation` removed and includes a tuned `agents/openai.yaml` (`allow_implicit_invocation: true`) so `agy`, `codex`, and `claude` can load any skill mid-turn or across turns automatically.
-2. **Closed-Loop Handoff Pointers**: Every skill explicitly names the next consolidated `spec-bbq` skill in its completion section (`brainstorming` → `spec-driven-development` / `to-tickets` → `using-git-worktrees` → `subagent-driven-development` / `executing-plans` → `code-review` → `finishing-a-development-branch`).
+1. **All 17 Skills Are Model-Invocable**: Every skill has `disable-model-invocation` removed and includes a tuned `agents/openai.yaml` (`allow_implicit_invocation: true`) so `agy`, `codex`, and `claude` can load any skill mid-turn or across turns automatically.
+2. **Closed-Loop Handoff Pointers**: Every skill explicitly names the next consolidated `spec-bbq` skill in its completion section (`brainstorming` → `spec-driven-development` / `task-runner:to-tickets` → `using-git-worktrees` → `subagent-driven-development` / `executing-plans` → `code-review` → `finishing-a-development-branch`).
 3. **`bbq <shortcut>` Triggers in `ask-matt`**: Typing any two-word `bbq <shortcut>` phrase loads `ask-matt` and instructs the agent to chain the entire pipeline automatically, pausing **only** at mandatory human decision gates.
 
 ---
@@ -428,12 +430,12 @@ Previously, multi-skill workflows required users to manually type `/brainstormin
 | :--- | :--- | :--- | :--- |
 | **`bbq discover`** | Scans an existing repo and recommends the top 3 things to build or fix next. | `spec_kit_project_status` → `brownfield-adoption` (`discover` + `feature-audit`) → `improve-codebase-architecture` → `brainstorming` | Pauses after presenting the 3 prioritized roadmap options for you to pick one. |
 | **`bbq ideate <idea>`** | Explores a new idea, prototypes if needed, grills edge cases, and writes the formal spec. | `brainstorming` (+ optional `prototype`) → `grilling` → `domain-modeling` → `spec-driven-development` | **Gate 1**: Approach & design doc approval (`docs/specs/*-design.md`). **Gate 2**: Grilling questions. |
-| **`bbq ship <idea>`** | Runs the complete lifecycle from raw idea to TDD implementation, dual-axis review, and PR. | `brainstorming` → `grilling` → `spec-driven-development` → `to-tickets` → `using-git-worktrees` → `subagent-driven-development` + `test-driven-development` → `verification-before-completion` → `code-review` → `finishing-a-development-branch` | **Gate 1**: Design doc approval. **Gate 2**: `PLAN.md` approval (subagent vs. inline choice). **Gate 3**: Final merge/PR option. |
+| **`bbq ship <idea>`** | Runs the complete lifecycle from raw idea to TDD implementation, dual-axis review, and PR. | `brainstorming` → `grilling` → `spec-driven-development` → `task-runner:to-tickets` → `using-git-worktrees` → `subagent-driven-development` + `test-driven-development` → `verification-before-completion` → `code-review` → `finishing-a-development-branch` | **Gate 1**: Design doc approval. **Gate 2**: `PLAN.md` approval (subagent vs. inline choice). **Gate 3**: Final merge/PR option. |
 | **`bbq revise`** | Ambiguous/multi-focus diagnostic audit of an existing codebase across quality, completeness, and architecture. | `spec_kit_project_status` → `brownfield-adoption` (`discover`) → `verification-before-completion` → `improve-codebase-architecture` → `code-review` | Pauses after presenting the 4-axis health scorecard to let you choose `fix`, `adopt`, `extend`, or `deepen`. |
 | **`bbq fix <symptom>`** | Reproduces a bug or test failure, bisects polluters, writes a RED regression test, and fixes it. | `systematic-debugging` (+ `find-polluter.sh`) → `test-driven-development` → `verification-before-completion` → `code-review` | Runs continuously from reproduction to verified fix unless a destructive/external action is needed. |
-| **`bbq adopt [feature]`** | Audits an existing codebase for undocumented/incomplete features, migrates specs, and closes gaps via TDD. | `brownfield-adoption` (`discover` → `constitution` → `validate` → `feature-audit` → `migrate-feature`) → `to-tickets` → `subagent-driven-development` / `executing-plans` → `verification-before-completion` | **Gate 1**: Approve extracted constitution & feature-gap `PLAN.md`. |
-| **`bbq extend <feature>`** | Adds a new feature to an existing repo while honoring its constitution, glossary, and ADRs. | `spec_kit_project_status` → `domain-modeling` → `grilling` → `spec-driven-development` → `to-tickets` → `using-git-worktrees` → `subagent-driven-development` → `code-review` → `finishing-a-development-branch` | **Gate 1**: Spec & `PLAN.md` approval. **Gate 2**: Final merge/PR option. |
-| **`bbq deepen [scope]`** | Generates an HTML module-deepening report, records an ADR, and refactors shallow modules behind deep interfaces. | `improve-codebase-architecture` → `codebase-design` → `domain-modeling` → `to-tickets` → `using-git-worktrees` → `test-driven-development` → `verification-before-completion` | **Gate 1**: Pick which module boundary candidate from the HTML report to deepen. |
+| **`bbq adopt [feature]`** | Audits an existing codebase for undocumented/incomplete features, migrates specs, and closes gaps via TDD. | `brownfield-adoption` (`discover` → `constitution` → `validate` → `feature-audit` → `migrate-feature`) → `task-runner:to-tickets` → `subagent-driven-development` / `executing-plans` → `verification-before-completion` | **Gate 1**: Approve extracted constitution & feature-gap `PLAN.md`. |
+| **`bbq extend <feature>`** | Adds a new feature to an existing repo while honoring its constitution, glossary, and ADRs. | `spec_kit_project_status` → `domain-modeling` → `grilling` → `spec-driven-development` → `task-runner:to-tickets` → `using-git-worktrees` → `subagent-driven-development` → `code-review` → `finishing-a-development-branch` | **Gate 1**: Spec & `PLAN.md` approval. **Gate 2**: Final merge/PR option. |
+| **`bbq deepen [scope]`** | Generates an HTML module-deepening report, records an ADR, and refactors shallow modules behind deep interfaces. | `improve-codebase-architecture` → `codebase-design` → `domain-modeling` → `task-runner:to-tickets` → `using-git-worktrees` → `test-driven-development` → `verification-before-completion` | **Gate 1**: Pick which module boundary candidate from the HTML report to deepen. |
 | **`bbq review [base]`** | Runs fresh verification, packages the branch diff, executes parallel Standards + Spec reviews, and finishes the branch. | `verification-before-completion` → `review-package` → `code-review` → `finishing-a-development-branch` | Pauses at `finishing-a-development-branch` to confirm local merge vs. GitHub PR. |
 
 ---

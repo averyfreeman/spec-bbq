@@ -1,6 +1,13 @@
-<document id="re-review-prompt" part-of="superpowers:subagent-driven-development">
-  <purpose>Dispatch a scoped re-review after a fix round. Verify each prior finding is addressed and check the fix diff for new breakage. Do not run a fresh full review.</purpose>
-  <template><![CDATA[Subagent (general-purpose):
+# Re Review Prompt
+
+## Root
+
+### Document
+
+Dispatch a scoped re-review after a fix round. Verify each prior finding is addressed and check the fix diff for new breakage. Do not run a fresh full review.
+
+```
+Subagent (general-purpose):
   description: "Re-review Task N fix round R"
   model: [MODEL - REQUIRED: choose per SKILL.md Model Selection. Omitting model silently inherits the session's most expensive model.]
   prompt: |
@@ -58,15 +65,15 @@
     ### Verdict
 
     Fix round: [All findings addressed, no new Critical/Important breakage | Findings remain open] (list any open findings).
-]]></template>
-  <placeholders>
-    <param name="[MODEL]" required="true">Reviewer model per SKILL.md Model Selection (small fix diffs use a low- or mid-tier model).</param>
-    <param name="[BRIEF_FILE]">Task brief file the implementer worked from.</param>
-    <param name="[FINDINGS]">Critical/Important findings and spec gaps from the previous review, copied verbatim, one per bullet.</param>
-    <param name="[REPORT_FILE]">Implementer report file with appended fix reports.</param>
-    <param name="[FIX_BASE_SHA]">Head commit the previous review saw.</param>
-    <param name="[HEAD_SHA]">Current commit.</param>
-    <param name="[DIFF_FILE]">Path printed by `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` (run by absolute path from your active working tree).</param>
-  </placeholders>
-  <returns>Per-finding verdicts (ADDRESSED / NOT ADDRESSED), new breakage in the fix diff, out-of-scope observations, and a round verdict.</returns>
-</document>
+```
+
+#### Placeholders
+
+- **[MODEL]:** Reviewer model per SKILL.md Model Selection (small fix diffs use a low- or mid-tier model). (required: true)
+- **[BRIEF_FILE]:** Task brief file the implementer worked from.
+- **[FINDINGS]:** Critical/Important findings and spec gaps from the previous review, copied verbatim, one per bullet.
+- **[REPORT_FILE]:** Implementer report file with appended fix reports.
+- **[FIX_BASE_SHA]:** Head commit the previous review saw.
+- **[HEAD_SHA]:** Current commit.
+- **[DIFF_FILE]:** Path printed by `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` (run by absolute path from your active working tree).
+Per-finding verdicts (ADDRESSED / NOT ADDRESSED), new breakage in the fix diff, out-of-scope observations, and a round verdict.

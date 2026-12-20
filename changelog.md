@@ -1,5 +1,13 @@
 # `spec-bbq` Changelog
 
+## v0.8.0
+
+- Move `to-tickets` to the companion `task-runner` plugin and hand off execution to `task-runner:run-tasks`.
+- Convert all 17 skill documents and companion references from XML to Markdown with YAML frontmatter.
+- Make Git worktrees optional in `executing-plans`, `subagent-driven-development`, and `using-git-worktrees`; the current checkout is the default.
+- Add an optional `spit-roast:blueprint` handoff that writes `docs/blueprints/README.md` after clarify and before plan.
+- Update manifests, extension status text, README, and docs for 17 skills and `v0.8.0`.
+
 ## v0.6.1
 
 - Replace verbose XHTML-style XML tags (`<strong>`, inline `<code>`, HTML `<table>`/`<thead>`/`<tbody>`/`<tr>`/`<td align="left">`, `<divider/>`) across all 45 skill and harness-mapping documents with compact semantic XML and full STE-80 prose tightening:

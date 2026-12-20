@@ -1,6 +1,13 @@
-<document id="task-reviewer-prompt" part-of="superpowers:subagent-driven-development">
-  <purpose>Dispatch a task reviewer subagent. The reviewer reads the diff once and returns spec compliance and code quality verdicts.</purpose>
-  <template><![CDATA[Subagent (general-purpose):
+# Task Reviewer Prompt
+
+## Root
+
+### Document
+
+Dispatch a task reviewer subagent. The reviewer reads the diff once and returns spec compliance and code quality verdicts.
+
+```
+Subagent (general-purpose):
   description: "Review Task N (spec + quality)"
   model: [MODEL - REQUIRED: choose per SKILL.md Model Selection. Omitting model silently inherits the session's most expensive model.]
   prompt: |
@@ -106,15 +113,15 @@
 
     Task quality: [Approved | Needs fixes]
     Reasoning: [1-2 sentence technical assessment]
-]]></template>
-  <placeholders>
-    <param name="[MODEL]" required="true">Reviewer model per SKILL.md Model Selection.</param>
-    <param name="[BRIEF_FILE]" required="true">Task brief file printed by `bash scripts/task-brief PLAN N` (run by absolute path from your active working tree, same file the implementer used).</param>
-    <param name="[GLOBAL_CONSTRAINTS]">Binding requirements copied verbatim from the plan's Global Constraints or spec: exact values, formats, and component relationships (omit process rules already in this template).</param>
-    <param name="[REPORT_FILE]" required="true">Path where the implementer wrote its detailed report.</param>
-    <param name="[BASE_SHA]">Commit before this task.</param>
-    <param name="[HEAD_SHA]">Current commit.</param>
-    <param name="[DIFF_FILE]" required="true">Path printed by `bash scripts/review-package PLAN_FILE BASE HEAD` (run by absolute path from your active working tree, never enters controller context).</param>
-  </placeholders>
-  <returns>Spec Compliance verdict (✅/❌/⚠️), Strengths, Issues (Critical/Important/Minor), and Task quality verdict.</returns>
-</document>
+```
+
+#### Placeholders
+
+- **[MODEL]:** Reviewer model per SKILL.md Model Selection. (required: true)
+- **[BRIEF_FILE]:** Task brief file printed by `bash scripts/task-brief PLAN N` (run by absolute path from your active working tree, same file the implementer used). (required: true)
+- **[GLOBAL_CONSTRAINTS]:** Binding requirements copied verbatim from the plan's Global Constraints or spec: exact values, formats, and component relationships (omit process rules already in this template).
+- **[REPORT_FILE]:** Path where the implementer wrote its detailed report. (required: true)
+- **[BASE_SHA]:** Commit before this task.
+- **[HEAD_SHA]:** Current commit.
+- **[DIFF_FILE]:** Path printed by `bash scripts/review-package PLAN_FILE BASE HEAD` (run by absolute path from your active working tree, never enters controller context). (required: true)
+Spec Compliance verdict (✅/❌/⚠️), Strengths, Issues (Critical/Important/Minor), and Task quality verdict.

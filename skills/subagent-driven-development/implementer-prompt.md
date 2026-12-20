@@ -1,6 +1,13 @@
-<document id="implementer-prompt" part-of="superpowers:subagent-driven-development">
-  <purpose>Use this template when dispatching an implementer subagent.</purpose>
-  <template><![CDATA[Subagent (general-purpose):
+# Implementer Prompt
+
+## Root
+
+### Document
+
+Use this template when dispatching an implementer subagent.
+
+```
+Subagent (general-purpose):
   description: "Implement Task N: [task name]"
   model: [MODEL - REQUIRED: choose per SKILL.md Model Selection. Omitting model silently inherits the session's most expensive model.]
   prompt: |
@@ -101,5 +108,4 @@
 
     If BLOCKED or NEEDS_CONTEXT, put the specifics in your final message so the controller can act directly.
     Use DONE_WITH_CONCERNS if you finished the work but doubt its correctness. Use BLOCKED if you cannot finish. Use NEEDS_CONTEXT if required information is missing. Never silently submit work you doubt.
-]]></template>
-</document>
+```
