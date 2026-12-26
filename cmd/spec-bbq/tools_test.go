@@ -28,6 +28,29 @@ func fixturePluginRoot(t *testing.T) string {
 	return root
 }
 
+func fixturePluginVersion(t *testing.T) string {
+	t.Helper()
+	pluginRoot := fixturePluginRoot(t)
+	var manifest pluginManifest
+	if err := readJSON(filepath.Join(pluginRoot, "plugin.json"), &manifest); err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Version == "" {
+		t.Fatal("plugin.json is missing a version")
+	}
+	return manifest.Version
+}
+
+func fixturePins(t *testing.T) pinsFile {
+	t.Helper()
+	pluginRoot := fixturePluginRoot(t)
+	var pins pinsFile
+	if err := readJSON(filepath.Join(pluginRoot, "upstream-pins.json"), &pins); err != nil {
+		t.Fatal(err)
+	}
+	return pins
+}
+
 func TestPinnedManifestsAndSubmodules(t *testing.T) {
 	pluginRoot := fixturePluginRoot(t)
 
@@ -35,7 +58,7 @@ func TestPinnedManifestsAndSubmodules(t *testing.T) {
 	if err := readJSON(filepath.Join(pluginRoot, "plugin.json"), &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Name != "spec-bbq" || manifest.Version != "0.8.1" {
+	if manifest.Name != "spec-bbq" || manifest.Version == "" {
 		t.Fatalf("unexpected plugin identity: %+v", manifest)
 	}
 	var presentation struct {
@@ -170,8 +193,9 @@ func TestWorkflowNamesAndSourceAllowlist(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if source.Ref != "v1.5.1" || !strings.Contains(source.Content, "Create or update the feature specification") {
-		t.Fatalf("unexpected pinned specify source: ref=%s, bytes=%d", source.Ref, len(source.Content))
+	expectedRef := fixturePins(t)["spec-kit-official"].Ref
+	if expectedRef == "" || source.Ref != expectedRef || !strings.Contains(source.Content, "Create or update the feature specification") {
+		t.Fatalf("unexpected pinned specify source: ref=%s, want=%s, bytes=%d", source.Ref, expectedRef, len(source.Content))
 	}
 	_, _, err = handler(context.Background(), nil, workflowInput{Name: "../../etc/passwd"})
 	if err == nil {
@@ -197,9 +221,18 @@ func TestWorkflowNamesAndSourceAllowlist(t *testing.T) {
 }
 
 func TestPinnedBrownfieldVersionCompatibility(t *testing.T) {
-	compatibility := inspectCompatibility(fixturePluginRoot(t))
-	if !compatibility.CompatibilityKnown || !compatibility.BrownfieldCompatible || compatibility.SpecKitVersion != "1.5.1" || compatibility.BrownfieldMinimum != "0.4.0" {
-		t.Fatalf("unexpected Brownfield compatibility result: %+v", compatibility)
+	pluginRoot := fixturePluginRoot(t)
+	compatibility := inspectCompatibility(pluginRoot)
+	expectedKitVersion, err := readProjectVersion(filepath.Join(pluginRoot, "upstream", "spec-kit-official", "pyproject.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	expectedMinimum, err := readMinimumSpecKitVersion(filepath.Join(pluginRoot, "upstream", "spec-kit-brownfield", "extension.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !compatibility.CompatibilityKnown || !compatibility.BrownfieldCompatible || compatibility.SpecKitVersion != expectedKitVersion || compatibility.BrownfieldMinimum != expectedMinimum {
+		t.Fatalf("unexpected Brownfield compatibility result: %+v (kit=%s minimum=%s)", compatibility, expectedKitVersion, expectedMinimum)
 	}
 	current, err := parseSemanticVersion("0.3.9")
 	if err != nil {
@@ -212,7 +245,6 @@ func TestPinnedBrownfieldVersionCompatibility(t *testing.T) {
 	if atLeast(current, minimum) {
 		t.Fatal("version below extension minimum was considered compatible")
 	}
-	pluginRoot := fixturePluginRoot(t)
 	var pins pinsFile
 	if err := readJSON(filepath.Join(pluginRoot, "upstream-pins.json"), &pins); err != nil {
 		t.Fatal(err)
@@ -292,7 +324,7 @@ func TestStdioMCPInitializeListAndCalls(t *testing.T) {
 	}
 	var info pluginInfo
 	decodeStructured(t, infoResult.StructuredContent, &info)
-	if info.Name != "spec-bbq" || info.Version != "0.8.1" || info.UpstreamPins["spec-kit-official"].Ref != "v1.5.1" || !strings.Contains(info.InitCommand, "--locked") || !info.VersionCompatibilityKnown || !info.BrownfieldCompatible {
+	if info.Name != "spec-bbq" || info.Version != fixturePluginVersion(t) || info.UpstreamPins["spec-kit-official"].Ref != fixturePins(t)["spec-kit-official"].Ref || !strings.Contains(info.InitCommand, "--locked") || !info.VersionCompatibilityKnown || !info.BrownfieldCompatible {
 		t.Fatalf("unexpected plugin info: %+v", info)
 	}
 
@@ -334,7 +366,7 @@ func TestStdioMCPInitializeListAndCalls(t *testing.T) {
 	}
 	var source workflowSource
 	decodeStructured(t, workflowResult.StructuredContent, &source)
-	if source.Ref != "v1.0.0" || source.Name != "brownfield.scan" || !strings.Contains(source.Content, "Analyze an existing codebase") {
+	if source.Ref != fixturePins(t)["spec-kit-brownfield"].Ref || source.Name != "brownfield.scan" || !strings.Contains(source.Content, "Analyze an existing codebase") {
 		t.Fatalf("unexpected Brownfield source: %+v", source)
 	}
 

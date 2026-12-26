@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Spec BBQ (`v0.8.1`) is licensed under the MIT License (Copyright (c) 2026 Avery Freeman).
+Spec BBQ (`v0.8.2`) is licensed under the MIT License (Copyright (c) 2026 Avery Freeman).
 It builds upon and bundles the following MIT-licensed upstream projects and submodules.
 All upstream copyright notices and permission notices are preserved below.
 

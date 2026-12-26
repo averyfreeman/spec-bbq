@@ -47,11 +47,16 @@ func resolvePluginRoot(root string) (string, error) {
 }
 
 func newServer(pluginRoot string) *mcp.Server {
+	serverVersion := "0.8.2"
+	var manifest pluginManifest
+	if err := readJSON(filepath.Join(pluginRoot, "plugin.json"), &manifest); err == nil && manifest.Version != "" {
+		serverVersion = manifest.Version
+	}
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:        "spec-bbq",
 		Title:       "Spec BBQ",
 		Description: "Read-only access to pinned Spec Kit workflow references and local project setup status.",
-		Version:     "0.5.0",
+		Version:     serverVersion,
 	}, nil)
 
 	readOnly := &mcp.ToolAnnotations{

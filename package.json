@@ -1,6 +1,6 @@
 {
   "name": "spec-bbq",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Unified engineering lifecycle plugin for Hermes, Pi Coder, Codex, and Antigravity: Spec Kit formal specs, architecture records, and TDD discipline.",
   "type": "module",
   "license": "MIT",

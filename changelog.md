@@ -1,5 +1,11 @@
 # `spec-bbq` Changelog
 
+## v0.8.2
+
+- Report the manifest version (`0.8.2`) from the MCP server instead of the stale `0.5.0` value.
+- Make Go tests derive plugin and upstream pin versions from `plugin.json` and `upstream-pins.json` so latest-tag refreshes do not require literal test edits.
+- Refresh current-state docs for the pinned submodule tags, optional worktree usage, and historical v0.6.1 metrics; add `AGENTS.md`.
+
 ## v0.8.1
 
 - Pin official Spec Kit to `v1.5.1` (`76b80b5f`).

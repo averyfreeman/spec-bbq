@@ -1,5 +1,7 @@
 # Spec BBQ v0.6.1 skill change metrics
 
+> **Historical snapshot:** These metrics describe the v0.6.1 corpus. The current plugin ships 17 skills (`to-tickets` moved to `task-runner` in v0.8.0) and Markdown skill documents (converted in v0.8.0); do not read the 18-skill / XML counts below as current state.
+
 Baseline is the published `v0.5.2` tag (original Markdown), compared alongside `v0.6.0` (initial XHTML-style XML) and `v0.6.1` (compact semantic XML + STE-80). Scope includes `skills/` and `references/harness-mappings/`. Line counts come from Git (`git diff --numstat v0.5.2`). Sizes are UTF-8 bytes on disk.
 
 ## Totals
