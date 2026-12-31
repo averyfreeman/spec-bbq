@@ -51,7 +51,7 @@ Follow specify -> clarify (as needed) -> plan -> tasks -> implement. Load each s
 
 ### 5.
 
-After clarify and before plan, ask whether to create or refresh `docs/blueprints/README.md` with `spit-roast:blueprint`. If the user agrees, invoke the companion skill and treat its output as optional planning context. If spit-roast is unavailable, say so and continue. Reference `docs/blueprints/README.md` in `specs/<feature>/plan.md` when it exists.
+After clarify and before plan, ask whether to create or refresh `docs/blueprints/README.md` via `spit-roast:spit-roast` (requesting its single-stage blueprint pass, which loads `references/stages/blueprint.md` and stops before docstring edits). If the user agrees, invoke the companion skill and treat its output as optional planning context. If spit-roast is unavailable, say so and continue. Reference `docs/blueprints/README.md` in `specs/<feature>/plan.md` when it exists.
 
 ### 6.
 

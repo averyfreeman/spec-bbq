@@ -24,9 +24,9 @@
 **Blocked by:** Task 1
 **GitHub Issue:** #2
 
-- [ ] **Step 1: Update `skills/spec-driven-development/SKILL.md`, `skills/ask-matt/SKILL.md`, `README.md`, `docs/USAGE.md`, and `extensions/spec-bbq-pi.ts`**
-- [ ] **Step 2: Verify zero stale `spit-roast:blueprint` references remain in active files**
-- [ ] **Step 3: Run verification and commit atomically referencing `#2`**
+- [x] **Step 1: Update `skills/spec-driven-development/SKILL.md`, `skills/ask-matt/SKILL.md`, `README.md`, `docs/USAGE.md`, and `extensions/spec-bbq-pi.ts`**
+- [x] **Step 2: Verify zero stale `spit-roast:blueprint` references remain in active files**
+- [x] **Step 3: Run verification and commit atomically referencing `#2`**
 
 ---
 

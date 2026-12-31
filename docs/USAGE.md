@@ -5,7 +5,7 @@
 2. **Git BBQ (Matt Pocock Architecture & Review Suite)** — Domain modeling (`GLOSSARY.md`), Architecture Decision Records (`docs/adr/`), John Ousterhout deep-module analysis, Socratic design grilling, tracer-bullet task slicing, and dual-axis code reviews.
 3. **Superpowers (`v5.0.7` Execution & Quality Engine)** — Optional Git worktree isolation, strict Red-Green-Refactor TDD, 4-phase systematic debugging, and fresh-context subagent execution ledgers.
 
-**Companion plugins:** `task-runner` owns `to-tickets` and `run-tasks` (a worktree-free local queue in `.task-runner/queue.json`). `spit-roast` owns `blueprint`, which optionally writes `docs/blueprints/README.md`. Current checkout is the default; worktrees are used only for explicit branch plus PR isolation or parallel work.
+**Companion plugins:** `task-runner` owns `to-tickets` and `run-tasks` (a worktree-free local queue in `.task-runner/queue.json`). `spit-roast` exposes `spit-roast:spit-roast`, whose optional blueprint stage (`references/stages/blueprint.md`) writes `docs/blueprints/README.md`. Current checkout is the default; worktrees are used only for explicit branch plus PR isolation or parallel work.
 
 ---
 
@@ -65,7 +65,7 @@ Every skill lives under `skills/<name>/SKILL.md` with companion prompt templates
 
 | Skill | What It Is Used For | Key Artifacts Read / Written | How to Invoke |
 | :--- | :--- | :--- | :--- |
-| **`spec-driven-development`** | Runs the formal GitHub Spec Kit lifecycle (`constitution` → `specify` → `clarify` → optional `spit-roast:blueprint` → `plan` → `tasks` → `analyze` → `checklist`) using the locked `specify` CLI and on-demand MCP prompts. | Reads/writes `.specify/`, `specs/<feature>/spec.md`, `specs/<feature>/plan.md`, and `specs/<feature>/tasks.md`; optional `docs/blueprints/README.md`. | `"Use spec-driven-development to create a formal specification and implementation plan for..."` |
+| **`spec-driven-development`** | Runs the formal GitHub Spec Kit lifecycle (`constitution` → `specify` → `clarify` → optional `spit-roast:spit-roast` blueprint stage → `plan` → `tasks` → `analyze` → `checklist`) using the locked `specify` CLI and on-demand MCP prompts. | Reads/writes `.specify/`, `specs/<feature>/spec.md`, `specs/<feature>/plan.md`, and `specs/<feature>/tasks.md`; optional `docs/blueprints/README.md`. | `"Use spec-driven-development to create a formal specification and implementation plan for..."` |
 | **`task-runner:to-tickets`** | Converts an approved design doc or Spec Kit specification into dependency-ordered tracer-bullet tasks. Supports **Mode A (`PLAN.md` with `### Task N:` blocks)** for immediate automated execution and **Mode B (Issue Tracker / `.scratch/<feature>/issues/`)** for team backlog export. | Writes `PLAN.md` (`### Task 1:`, `### Task 2:`, ...) or `.scratch/<feature>/issues/NNN-*.md`. | `"Break this specification into a tracer-bullet PLAN.md using task-runner:to-tickets."` |
 
 #### Phase 4: Isolated TDD Implementation & Debugging

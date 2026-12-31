@@ -85,4 +85,4 @@ Use `using-git-worktrees` only when the user asks for branch plus PR isolation o
 
 - `task-runner:to-tickets` owns `PLAN.md`.
 - `task-runner:run-tasks` runs queued tasks in the current checkout.
-- `spit-roast:blueprint` optionally writes `docs/blueprints/README.md` before planning or docstring work.
+- `spit-roast:spit-roast` (blueprint stage via `references/stages/blueprint.md`) optionally writes `docs/blueprints/README.md` before planning or docstring work.

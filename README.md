@@ -33,7 +33,7 @@
 | **0. Router** | `ask-matt` | Central workflow router across all phases |
 | **1. Discovery & Orientation** | `brownfield-adoption`, `domain-modeling`, `codebase-design`, `improve-codebase-architecture` | Read-only legacy scanning, `GLOSSARY.md`, ADRs, and deep-module analysis |
 | **2. Ideation & Stress-Testing** | `brainstorming`, `prototype`, `grilling` | Divergent exploration, visual wireframing, disposable spikes, and design interviews |
-| **3. Specification & Slicing** | `spec-driven-development` (with `spit-roast:blueprint` optional), `task-runner:to-tickets` | Formal `.specify/` specifications, optional `docs/blueprints/README.md`, and dependency-aware PLAN.md task slices |
+| **3. Specification & Slicing** | `spec-driven-development` (with `spit-roast:spit-roast` blueprint stage optional), `task-runner:to-tickets` | Formal `.specify/` specifications, optional `docs/blueprints/README.md`, and dependency-aware PLAN.md task slices |
 | **4. TDD Execution & Debugging** | `test-driven-development`, `systematic-debugging`, `subagent-driven-development`, `executing-plans`, optional `using-git-worktrees` | Current-checkout execution by default, strict Red-Green-Refactor TDD, 4-phase debugging, and optional branch/PR worktree isolation |
 | **5. Verification & Review** | `verification-before-completion`, `code-review` | Fresh command verification and parallel dual-axis (Standards + Spec) code review |
 | **6. Integration & Delivery** | `finishing-a-development-branch` | Branch merge/rebase, optional worktree cleanup, and structured PR generation with verification evidence |
@@ -41,7 +41,7 @@
 ## Companion Plugins
 
 - **`task-runner:to-tickets`** writes `PLAN.md` with `### Task N:` blocks; **`task-runner:run-tasks`** queues and runs those tasks one at a time in the current checkout.
-- **`spit-roast:blueprint`** optionally writes `docs/blueprints/README.md`; `spec-bbq:spec-driven-development` offers it after clarify and before plan.
+- **`spit-roast:spit-roast`** (single-stage blueprint pass via `references/stages/blueprint.md`) optionally writes `docs/blueprints/README.md`; `spec-bbq:spec-driven-development` offers it after clarify and before plan.
 - **`using-git-worktrees`** is used only when the user asks for branch plus PR isolation or parallel work. Normal plan execution and commits to main stay in the current checkout.
 
 ## Quick Start & Usage Guide
