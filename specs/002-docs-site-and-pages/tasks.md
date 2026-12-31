@@ -40,10 +40,10 @@
 **Blocked by:** Task 2
 **GitHub Issue:** #6
 
-- [ ] **Step 1: Preserve the user's new intro while fixing the two typos and clarifying harness counts**
-- [ ] **Step 2: Below `Core Architecture`, remove `hermes plugins validate .`, harmonize `## Companion Plugins`, and add a link to `https://averyfreeman.github.io/spec-bbq/`**
-- [ ] **Step 3: Run 3 STE80 (`Humanize`, 80%) passes verified with `ste_check.py`**
-- [ ] **Step 4: Verify `go test -v ./... && agy plugin validate .` and commit atomically**
+- [x] **Step 1: Preserve the user's new intro while fixing the two typos and clarifying harness counts**
+- [x] **Step 2: Below `Core Architecture`, remove `hermes plugins validate .`, harmonize `## Companion Plugins`, and add a link to `https://averyfreeman.github.io/spec-bbq/`**
+- [x] **Step 3: Run 3 STE80 (`Humanize`, 80%) passes verified with `ste_check.py`**
+- [x] **Step 4: Verify `go test -v ./... && agy plugin validate .` and commit atomically**
 
 ---
 
