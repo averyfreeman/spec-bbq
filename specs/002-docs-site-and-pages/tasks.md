@@ -52,10 +52,10 @@
 **Blocked by:** Task 3
 **GitHub Issue:** #7
 
-- [ ] **Step 1: Scaffold `site/` (`package.json`, `tsconfig.json`, `astro.config.mjs`, `src/content.config.ts`) and copy `assets/hero.png` to `site/src/assets/hero.png`**
-- [ ] **Step 2: Create splash `index.mdx`, guides (`getting-started`, `six-phase-lifecycle`, `bbq-shortcuts`, `companion-plugins`), and architecture pages (`blueprint`, `upstream-pins`)**
-- [ ] **Step 3: Run `python3 scripts/gen_docs_reference.py` to generate `reference/skills.md` and `reference/mcp-server.md`**
-- [ ] **Step 4: Run `pnpm --dir site install`, `pnpm --dir site build`, `go test -v ./...`, and `agy plugin validate .` and commit atomically**
+- [x] **Step 1: Scaffold `site/` (`package.json`, `tsconfig.json`, `astro.config.mjs`, `src/content.config.ts`) and copy `assets/hero.png` to `site/src/assets/hero.png`**
+- [x] **Step 2: Create splash `index.mdx`, guides (`getting-started`, `six-phase-lifecycle`, `bbq-shortcuts`, `companion-plugins`), and architecture pages (`blueprint`, `upstream-pins`)**
+- [x] **Step 3: Run `python3 scripts/gen_docs_reference.py` to generate `reference/skills.md` and `reference/mcp-server.md`**
+- [x] **Step 4: Run `pnpm --dir site install`, `pnpm --dir site build`, `go test -v ./...`, and `agy plugin validate .` and commit atomically**
 
 ---
 
