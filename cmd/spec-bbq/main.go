@@ -47,7 +47,7 @@ func resolvePluginRoot(root string) (string, error) {
 }
 
 func newServer(pluginRoot string) *mcp.Server {
-	serverVersion := "0.8.2"
+	serverVersion := "0.8.3"
 	var manifest pluginManifest
 	if err := readJSON(filepath.Join(pluginRoot, "plugin.json"), &manifest); err == nil && manifest.Version != "" {
 		serverVersion = manifest.Version

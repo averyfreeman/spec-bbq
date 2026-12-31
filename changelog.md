@@ -1,5 +1,10 @@
 # `spec-bbq` Changelog
 
+## v0.8.3
+
+- Update companion blueprint handoff references from `spit-roast:blueprint` to `spit-roast:spit-roast` (single-stage blueprint pass via `references/stages/blueprint.md`) for `spit-roast` `v0.4.0`.
+- Standardize `AGENTS.md` with fleet-wide spec, worktree, `/task-runner:run-tasks`, and semver release workflow directives; add `.task-runner/` to `.gitignore` and `specs/001-standardized-workflow-and-spit-roast-seam/`.
+
 ## v0.8.2
 
 - Report the manifest version (`0.8.2`) from the MCP server instead of the stale `0.5.0` value.

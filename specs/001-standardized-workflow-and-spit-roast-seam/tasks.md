@@ -35,6 +35,6 @@
 **Blocked by:** Task 2
 **GitHub Issue:** #3
 
-- [ ] **Step 1: Bump `0.8.2` -> `0.8.3` across manifests, `cmd/spec-bbq/main.go`, `extensions/spec-bbq-pi.ts`, `README.md`, `docs/USAGE.md`, `THIRD_PARTY_NOTICES.md`, and `changelog.md`**
-- [ ] **Step 2: Run `go test -v ./... && uv run --locked --project . specify --version && agy plugin validate .`**
-- [ ] **Step 3: Commit atomically referencing `#3`**
+- [x] **Step 1: Bump `0.8.2` -> `0.8.3` across manifests, `cmd/spec-bbq/main.go`, `extensions/spec-bbq-pi.ts`, `README.md`, `docs/USAGE.md`, `THIRD_PARTY_NOTICES.md`, and `changelog.md`**
+- [x] **Step 2: Run `go test -v ./... && uv run --locked --project . specify --version && agy plugin validate .`**
+- [x] **Step 3: Commit atomically referencing `#3`**

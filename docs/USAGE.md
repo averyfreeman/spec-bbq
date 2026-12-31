@@ -1,6 +1,6 @@
 # `spec-bbq` Usage Guide, Workflows, Pipelines & Shortcuts
 
-`spec-bbq` (`v0.8.2`) unifies three developer methodologies into a single, zero-overlap plugin:
+`spec-bbq` (`v0.8.3`) unifies three developer methodologies into a single, zero-overlap plugin:
 1. **GitHub Spec Kit + Brownfield (`upstream-pins.json`: currently `v1.5.1` + `v1.0.0`)** — Formal `.specify/` constitutions, specifications, plans, and read-only brownfield codebase discovery. Governor can refresh these latest-tag pins automatically.
 2. **Git BBQ (Matt Pocock Architecture & Review Suite)** — Domain modeling (`GLOSSARY.md`), Architecture Decision Records (`docs/adr/`), John Ousterhout deep-module analysis, Socratic design grilling, tracer-bullet task slicing, and dual-axis code reviews.
 3. **Superpowers (`v5.0.7` Execution & Quality Engine)** — Optional Git worktree isolation, strict Red-Green-Refactor TDD, 4-phase systematic debugging, and fresh-context subagent execution ledgers.
