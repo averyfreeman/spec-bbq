@@ -61,6 +61,6 @@ Baseline is the published `v0.5.2` tag (original Markdown), compared alongside `
 | [skills/systematic-debugging/root-cause-tracing.md](../skills/systematic-debugging/root-cause-tracing.md) | 57 | 140 | 5321 | 6883 | 5243 | -78 |
 | [skills/test-driven-development/SKILL.md](../skills/test-driven-development/SKILL.md) | 107 | 273 | 9578 | 12423 | 9498 | -80 |
 | [skills/test-driven-development/writing-good-tests.md](../skills/test-driven-development/writing-good-tests.md) | 64 | 174 | 8268 | 9541 | 7992 | -276 |
-| [skills/to-tickets/SKILL.md](../skills/to-tickets/SKILL.md) | 42 | 55 | 4747 | 5837 | 4313 | -434 |
+| `skills/to-tickets/SKILL.md` (moved to `task-runner` in v0.8.0) | 42 | 55 | 4747 | 5837 | 4313 | -434 |
 | [skills/using-git-worktrees/SKILL.md](../skills/using-git-worktrees/SKILL.md) | 82 | 140 | 6813 | 8680 | 6129 | -684 |
 | [skills/verification-before-completion/SKILL.md](../skills/verification-before-completion/SKILL.md) | 47 | 113 | 3646 | 5012 | 3626 | -20 |

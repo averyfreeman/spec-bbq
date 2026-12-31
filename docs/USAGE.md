@@ -13,7 +13,7 @@
 
 ### 1.1 How Invocation Works Across Harnesses
 
-`spec-bbq` is designed for **slash-free, natural-language chaining** across **Antigravity CLI (`agy`)**, **OpenAI Codex CLI (`codex`)**, and **Claude Code (`claude`)**. Because all 17 skills allow implicit model invocation and expose `agents/openai.yaml` metadata, you never have to memorize or manually type `/skill-name` between steps.
+`spec-bbq` is designed for **slash-free, natural-language chaining** across **Hermes Agent**, **Pi Coder (`pi`)**, **OpenAI Codex CLI (`codex`)**, **Antigravity CLI (`agy`)**, and **Claude Code (`claude`)**. Because all 17 skills allow implicit model invocation and expose `agents/openai.yaml` metadata, you never have to memorize or manually type `/skill-name` between steps.
 
 | Invocation Style | How to Trigger It | Example |
 | :--- | :--- | :--- |
