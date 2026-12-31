@@ -64,10 +64,10 @@
 **Blocked by:** Task 4
 **GitHub Issue:** #8
 
-- [ ] **Step 1: Add least-privilege `.github/workflows/pages.yml`**
-- [ ] **Step 2: Bump version `0.8.3` -> `0.9.0` across manifests, Go/TS sources, README, USAGE, THIRD_PARTY_NOTICES, and `changelog.md`**
-- [ ] **Step 3: Run full gate (`go test -v ./... && agy plugin validate . && pnpm --dir site build`) and commit atomically**
-- [ ] **Step 4: Fast-forward merge `feat/docs-site-and-pages` into `main`, remove worktree and branch, re-run full gate on `main` including `uv run --locked --project . specify --version`, create annotated tag `v0.9.0`, and push `origin main --tags`**
+- [x] **Step 1: Add least-privilege `.github/workflows/pages.yml`**
+- [x] **Step 2: Bump version `0.8.3` -> `0.9.0` across manifests, Go/TS sources, README, USAGE, THIRD_PARTY_NOTICES, and `changelog.md`**
+- [x] **Step 3: Run full gate (`go test -v ./... && agy plugin validate . && pnpm --dir site build`) and commit atomically**
+- [x] **Step 4: Fast-forward merge `feat/docs-site-and-pages` into `main`, remove worktree and branch, re-run full gate on `main` including `uv run --locked --project . specify --version`, create annotated tag `v0.9.0`, and push `origin main --tags`**
 
 ---
 

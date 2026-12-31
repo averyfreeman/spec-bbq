@@ -1,5 +1,13 @@
 # `spec-bbq` Changelog
 
+## v0.9.0
+
+- Publish an Astro Starlight documentation site under `site/` with splash landing page, lifecycle guides, BBQ shortcut catalog, component blueprint, upstream pins reference, and GitHub Pages workflow (`.github/workflows/pages.yml`).
+- Add a zero-dependency Python reference generator (`scripts/gen_docs_reference.py`) that builds `site/src/content/docs/reference/skills.md` and `site/src/content/docs/reference/mcp-server.md` from skill frontmatter and `cmd/spec-bbq` sources.
+- Add Go doc comments across `cmd/spec-bbq/{main.go,tools.go,compatibility.go}`, TSDoc comments in `extensions/spec-bbq-pi.ts`, and Bash documentation comments in `start-server.sh`, `stop-server.sh`, and `find-polluter.sh`.
+- Refresh `README.md` with the maintainer's platform overview, live Starlight site links, cleaned verification commands, and 3-pass STE80 prose tightening.
+- Clean documentation tech debt: normalize `skills/ask-matt/PHASE-BOUNDARIES.md` headings, fix the historical `to-tickets` link in `docs/skill-change-metrics.md`, list Hermes Agent and Pi Coder in `docs/USAGE.md`, add `docs/blueprints/README.md`, and ignore Starlight build outputs in `.gitignore`.
+
 ## v0.8.3
 
 - Update companion blueprint handoff references from `spit-roast:blueprint` to `spit-roast:spit-roast` (single-stage blueprint pass via `references/stages/blueprint.md`) for `spit-roast` `v0.4.0`.
