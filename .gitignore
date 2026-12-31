@@ -12,6 +12,7 @@ __pycache__/
 # SDD and brainstorm scratch directories
 .bbq/
 .superpowers/
+.task-runner/
 .worktrees/
 
 # OS / Editor files
