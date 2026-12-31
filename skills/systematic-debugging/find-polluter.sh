@@ -1,7 +1,20 @@
 #!/usr/bin/env bash
-# Bisection script to find which test creates unwanted files/state
-# Usage: ./find-polluter.sh <file_or_dir_to_check> <test_pattern>
-# Example: ./find-polluter.sh '.git' 'src/**/*.test.ts'
+# find-polluter.sh — Bisect a test suite to identify which test file creates
+# unwanted files or global workspace state.
+#
+# Usage:
+#   ./find-polluter.sh <file_or_dir_to_check> <test_pattern>
+#
+# Arguments:
+#   file_or_dir_to_check  Path whose appearance signals test-state pollution.
+#   test_pattern          Glob pattern passed to `find` to discover test files.
+#
+# Example:
+#   ./find-polluter.sh '.git' 'src/**/*.test.ts'
+#
+# Exit codes:
+#   0  All matching tests ran without creating the target path.
+#   1  Invalid usage or a polluting test file was found.
 
 set -e
 

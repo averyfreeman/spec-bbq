@@ -10,6 +10,8 @@ import (
 	"strings"
 )
 
+// compatibilityInfo reports whether the pinned official Spec Kit release
+// satisfies the minimum version required by the pinned Brownfield extension.
 type compatibilityInfo struct {
 	SpecKitVersion          string `json:"specKitVersion"`
 	BrownfieldMinimum       string `json:"brownfieldMinimumSpecKitVersion"`
@@ -18,6 +20,7 @@ type compatibilityInfo struct {
 	CompatibilityDiagnostic string `json:"compatibilityDiagnostic,omitempty"`
 }
 
+// semanticVersion represents a parsed numeric major.minor.patch version tuple.
 type semanticVersion struct {
 	major int
 	minor int
@@ -29,6 +32,9 @@ var (
 	minimumVersionPattern = regexp.MustCompile(`^\s*speckit_version:\s*">=\s*([^" ]+)"\s*$`)
 )
 
+// inspectCompatibility compares the version declared in upstream
+// spec-kit-official/pyproject.toml against the minimum speckit_version
+// constraint in upstream spec-kit-brownfield/extension.yml.
 func inspectCompatibility(pluginRoot string) compatibilityInfo {
 	result := compatibilityInfo{}
 	kitVersion, err := readProjectVersion(filepath.Join(pluginRoot, "upstream", "spec-kit-official", "pyproject.toml"))
@@ -66,6 +72,8 @@ func inspectCompatibility(pluginRoot string) compatibilityInfo {
 	return result
 }
 
+// readProjectVersion extracts the version field from the [project] section of a
+// Python pyproject.toml file.
 func readProjectVersion(path string) (string, error) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -94,6 +102,8 @@ func readProjectVersion(path string) (string, error) {
 	return "", fmt.Errorf("project version was not found in %s", path)
 }
 
+// readMinimumSpecKitVersion extracts the ">=" speckit_version lower bound from
+// the Brownfield extension.yml manifest.
 func readMinimumSpecKitVersion(path string) (string, error) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -114,6 +124,8 @@ func readMinimumSpecKitVersion(path string) (string, error) {
 	return "", fmt.Errorf("supported Brownfield version constraint was not found in %s", path)
 }
 
+// parseSemanticVersion parses a numeric major.minor.patch version string,
+// ignoring standard PEP 440 or SemVer pre-release and dev suffixes.
 func parseSemanticVersion(value string) (semanticVersion, error) {
 	// Strip PEP 440 / SemVer pre-release or dev suffixes (e.g. "1.4.10.dev0", "1.4.10-rc1")
 	parts := strings.Split(value, ".")
@@ -143,6 +155,7 @@ func parseSemanticVersion(value string) (semanticVersion, error) {
 	return semanticVersion{major: components[0], minor: components[1], patch: components[2]}, nil
 }
 
+// atLeast reports whether current is greater than or equal to minimum.
 func atLeast(current, minimum semanticVersion) bool {
 	if current.major != minimum.major {
 		return current.major > minimum.major

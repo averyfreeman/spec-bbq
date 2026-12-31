@@ -27,11 +27,11 @@
 **Blocked by:** Task 1
 **GitHub Issue:** #5
 
-- [ ] **Step 1: Add Go doc comments across `cmd/spec-bbq/{main.go,tools.go,compatibility.go}`**
-- [ ] **Step 2: Add TSDoc comments to `extensions/spec-bbq-pi.ts`**
-- [ ] **Step 3: Add Bash header/function comments to `start-server.sh`, `stop-server.sh`, and `find-polluter.sh`**
-- [ ] **Step 4: Create `scripts/gen_docs_reference.py` generating `reference/skills.md` and `reference/mcp-server.md`**
-- [ ] **Step 5: Verify `gofmt`, `go vet`, `go test`, and `bash -n`, then commit atomically**
+- [x] **Step 1: Add Go doc comments across `cmd/spec-bbq/{main.go,tools.go,compatibility.go}`**
+- [x] **Step 2: Add TSDoc comments to `extensions/spec-bbq-pi.ts`**
+- [x] **Step 3: Add Bash header/function comments to `start-server.sh`, `stop-server.sh`, and `find-polluter.sh`**
+- [x] **Step 4: Create `scripts/gen_docs_reference.py` generating `reference/skills.md` and `reference/mcp-server.md`**
+- [x] **Step 5: Verify `gofmt`, `go vet`, `go test`, and `bash -n`, then commit atomically**
 
 ---
 

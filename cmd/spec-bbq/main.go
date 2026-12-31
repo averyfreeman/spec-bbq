@@ -1,5 +1,8 @@
 // Command spec-bbq exposes a small, read-only MCP interface over pinned
 // Spec Kit workflow references and local project setup status.
+//
+// The binary communicates over stdio and restricts all file reads to the
+// validated plugin root or the caller-selected absolute project root.
 package main
 
 import (
@@ -13,6 +16,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// main parses the required --plugin-root flag, builds the read-only MCP server,
+// and serves requests over standard input and output.
 func main() {
 	pluginRoot := flag.String("plugin-root", "", "absolute path to the installed spec-bbq plugin")
 	flag.Parse()
@@ -28,6 +33,8 @@ func main() {
 	}
 }
 
+// resolvePluginRoot validates that root is an absolute path to an existing
+// directory and returns its symlink-resolved canonical path.
 func resolvePluginRoot(root string) (string, error) {
 	if root == "" || !filepath.IsAbs(root) {
 		return "", fmt.Errorf("--plugin-root must be an absolute path")
@@ -46,6 +53,8 @@ func resolvePluginRoot(root string) (string, error) {
 	return resolved, nil
 }
 
+// newServer constructs the spec-bbq MCP server with version metadata from
+// plugin.json and registers all four read-only Spec Kit tools.
 func newServer(pluginRoot string) *mcp.Server {
 	serverVersion := "0.8.3"
 	var manifest pluginManifest
@@ -96,4 +105,5 @@ func newServer(pluginRoot string) *mcp.Server {
 	return server
 }
 
+// boolPointer returns a pointer to value for optional MCP tool annotations.
 func boolPointer(value bool) *bool { return &value }

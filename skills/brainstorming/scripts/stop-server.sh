@@ -17,12 +17,17 @@ STATE_DIR="${SESSION_DIR}/state"
 PID_FILE="${STATE_DIR}/server.pid"
 SERVER_ID_FILE="${STATE_DIR}/server-instance-id"
 
+# Remove live server-info and record a JSON shutdown marker in state/server-stopped.
+# Arguments:
+#   $1 - Shutdown reason string (e.g., "stale_pid", "stop-server.sh").
 mark_stopped() {
   local reason="$1"
   rm -f "${STATE_DIR}/server-info"
   printf '{"reason":"%s","timestamp":%s}\n' "$reason" "$(date +%s)" > "${STATE_DIR}/server-stopped"
 }
 
+# Read and validate the session's random instance ID from state/server-instance-id.
+# Outputs the validated token on stdout, or returns 1 if missing/malformed.
 read_expected_server_id() {
   [[ -f "$SERVER_ID_FILE" ]] || return 1
   local id
@@ -31,6 +36,9 @@ read_expected_server_id() {
   printf '%s\n' "$id"
 }
 
+# Inspect the command line for a process ID via /proc (Linux) or ps (macOS/BSD).
+# Arguments:
+#   $1 - Target process ID.
 command_line_for_pid() {
   local pid="$1"
   if [[ -r "/proc/$pid/cmdline" ]]; then
@@ -40,6 +48,11 @@ command_line_for_pid() {
   ps -ww -p "$pid" -o command= 2>/dev/null || ps -f -p "$pid" 2>/dev/null | sed '1d' || true
 }
 
+# Verify that a process command line carries the exact --brainstorm-server-id flag.
+# Arguments:
+#   $1 - Target process ID.
+#   $2 - Expected instance ID token.
+# Returns 0 when matched, 1 otherwise.
 command_has_server_id() {
   local pid="$1"
   local expected="$2"
@@ -60,8 +73,10 @@ command_has_server_id() {
   esac
 }
 
-# Confirm a PID has this session's per-start instance id, not just a familiar
-# process name. Ambiguous or legacy metadata fails closed as stale_pid.
+# Confirm a PID is alive and owns this session's per-start instance ID, not just
+# a familiar process name. Ambiguous or legacy metadata fails closed as stale_pid.
+# Arguments:
+#   $1 - Candidate server PID from state/server.pid.
 is_brainstorm_server() {
   kill -0 "$1" 2>/dev/null || return 1
   local expected_id

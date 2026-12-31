@@ -17,21 +17,28 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// maxWorkflowBytes caps the size of any upstream Markdown workflow returned by
+// spec_kit_workflow_source.
 const maxWorkflowBytes = 64 * 1024
 
+// pin records the upstream repository URL, release ref, and exact commit SHA
+// tracked in upstream-pins.json.
 type pin struct {
 	URL    string `json:"url"`
 	Ref    string `json:"ref"`
 	Commit string `json:"commit"`
 }
 
+// pinsFile maps submodule names in upstream-pins.json to their pinned metadata.
 type pinsFile map[string]pin
 
+// pluginManifest captures the minimal identity fields read from plugin.json.
 type pluginManifest struct {
 	Name    string `json:"name"`
 	Version string `json:"version"`
 }
 
+// pluginInfo is the structured payload returned by spec_kit_plugin_info.
 type pluginInfo struct {
 	Name                      string   `json:"name"`
 	Version                   string   `json:"version"`
@@ -48,8 +55,12 @@ type pluginInfo struct {
 	CoreNames                 []string `json:"coreWorkflowNames"`
 }
 
+// environmentInput defines the empty argument object for
+// spec_kit_check_environment.
 type environmentInput struct{}
 
+// environmentResult is the structured readiness report returned by
+// spec_kit_check_environment.
 type environmentResult struct {
 	GoAvailable               bool   `json:"goAvailable"`
 	UVAvailable               bool   `json:"uvAvailable"`
@@ -71,10 +82,13 @@ type environmentResult struct {
 	BrownfieldFilesPresent    bool   `json:"brownfieldFilesPresent"`
 }
 
+// projectStatusInput defines the input arguments for spec_kit_project_status.
 type projectStatusInput struct {
 	ProjectRoot string `json:"projectRoot" jsonschema:"absolute path to the user's selected project root"`
 }
 
+// projectStatus reports fixed presence flags for Spec Kit and Git markers
+// inside a caller-selected project root.
 type projectStatus struct {
 	ProjectRoot        string `json:"projectRoot"`
 	GitMarkerPresent   bool   `json:"gitMarkerPresent"`
@@ -84,10 +98,14 @@ type projectStatus struct {
 	HasSpecsDirectory  bool   `json:"hasSpecsDirectory"`
 }
 
+// workflowInput defines the allowlisted workflow lookup key for
+// spec_kit_workflow_source.
 type workflowInput struct {
 	Name string `json:"name" jsonschema:"allowlisted workflow name, such as specify or brownfield.scan"`
 }
 
+// workflowSource returns the pinned upstream Markdown source and metadata for a
+// single allowlisted workflow.
 type workflowSource struct {
 	Name     string `json:"name"`
 	Upstream string `json:"upstream"`
@@ -96,12 +114,16 @@ type workflowSource struct {
 	Content  string `json:"content"`
 }
 
+// workflow maps an allowlisted workflow name to its upstream submodule path and
+// upstream-pins.json entry.
 type workflow struct {
 	upstream string
 	path     string
 	pinName  string
 }
 
+// workflows is the static allowlist of upstream Spec Kit and Brownfield command
+// files readable through spec_kit_workflow_source.
 var workflows = map[string]workflow{
 	"analyze":              {upstream: "spec-kit-official", pinName: "spec-kit-official", path: "upstream/spec-kit-official/templates/commands/analyze.md"},
 	"checklist":            {upstream: "spec-kit-official", pinName: "spec-kit-official", path: "upstream/spec-kit-official/templates/commands/checklist.md"},
@@ -118,6 +140,8 @@ var workflows = map[string]workflow{
 	"brownfield.migrate":   {upstream: "spec-kit-brownfield", pinName: "spec-kit-brownfield", path: "upstream/spec-kit-brownfield/commands/speckit.brownfield.migrate.md"},
 }
 
+// pluginInfoHandler handles spec_kit_plugin_info by reading plugin.json,
+// upstream-pins.json, and compatibility metadata under root.
 func pluginInfoHandler(root string) mcp.ToolHandlerFor[struct{}, pluginInfo] {
 	return func(context.Context, *mcp.CallToolRequest, struct{}) (*mcp.CallToolResult, pluginInfo, error) {
 		var manifest pluginManifest
@@ -145,6 +169,8 @@ func pluginInfoHandler(root string) mcp.ToolHandlerFor[struct{}, pluginInfo] {
 	}
 }
 
+// environmentHandler handles spec_kit_check_environment by checking local CLI
+// binaries, locked runner files, Brownfield compatibility, and submodule pins.
 func environmentHandler(root string) mcp.ToolHandlerFor[environmentInput, environmentResult] {
 	return func(ctx context.Context, _ *mcp.CallToolRequest, _ environmentInput) (*mcp.CallToolResult, environmentResult, error) {
 		result := environmentResult{
@@ -183,6 +209,8 @@ func environmentHandler(root string) mcp.ToolHandlerFor[environmentInput, enviro
 	}
 }
 
+// projectStatusHandler handles spec_kit_project_status by safely inspecting a
+// fixed set of project-local markers within input.ProjectRoot.
 func projectStatusHandler(_ context.Context, _ *mcp.CallToolRequest, input projectStatusInput) (*mcp.CallToolResult, projectStatus, error) {
 	root, err := resolveProjectRoot(input.ProjectRoot)
 	if err != nil {
@@ -214,6 +242,8 @@ func projectStatusHandler(_ context.Context, _ *mcp.CallToolRequest, input proje
 	}, nil
 }
 
+// workflowSourceHandler handles spec_kit_workflow_source by reading one
+// allowlisted Markdown command file from the pinned upstream submodules.
 func workflowSourceHandler(root string) mcp.ToolHandlerFor[workflowInput, workflowSource] {
 	return func(_ context.Context, _ *mcp.CallToolRequest, input workflowInput) (*mcp.CallToolResult, workflowSource, error) {
 		item, ok := workflows[input.Name]
@@ -252,6 +282,8 @@ func workflowSourceHandler(root string) mcp.ToolHandlerFor[workflowInput, workfl
 	}
 }
 
+// workflowNames returns sorted slices of core Spec Kit workflow names and
+// brownfield.* workflow names.
 func workflowNames() ([]string, []string) {
 	var core, brownfield []string
 	for name := range workflows {
@@ -266,10 +298,13 @@ func workflowNames() ([]string, []string) {
 	return core, brownfield
 }
 
+// sortStrings sorts values in ascending lexicographical order in place.
 func sortStrings(values []string) {
 	sort.Strings(values)
 }
 
+// resolveProjectRoot validates that input is an absolute directory path with no
+// ".." segments and returns its symlink-resolved path.
 func resolveProjectRoot(input string) (string, error) {
 	if input == "" || !filepath.IsAbs(input) {
 		return "", fmt.Errorf("projectRoot must be an absolute path")
@@ -293,6 +328,7 @@ func resolveProjectRoot(input string) (string, error) {
 	return root, nil
 }
 
+// expectedKind specifies the filesystem node type expected by pathExistsWithin.
 type expectedKind int
 
 const (
@@ -301,6 +337,8 @@ const (
 	pathDirectory
 )
 
+// pathExistsWithin reports whether relative exists inside root with the
+// requested filesystem kind, rejecting any symlink that escapes root.
 func pathExistsWithin(root, relative string, want expectedKind) (bool, error) {
 	path := filepath.Join(root, filepath.FromSlash(relative))
 	resolved, err := resolveInside(root, path)
@@ -327,6 +365,8 @@ func pathExistsWithin(root, relative string, want expectedKind) (bool, error) {
 	}
 }
 
+// resolveInside verifies that path, after resolving any intermediate symlinks,
+// remains within root.
 func resolveInside(root, path string) (string, error) {
 	relative, err := filepath.Rel(root, filepath.Clean(path))
 	if err != nil {
@@ -371,6 +411,7 @@ func resolveInside(root, path string) (string, error) {
 	return current, nil
 }
 
+// readJSON reads path from disk and unmarshals its JSON payload into target.
 func readJSON(path string, target any) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -379,11 +420,14 @@ func readJSON(path string, target any) error {
 	return json.Unmarshal(data, target)
 }
 
+// executableAvailable reports whether name can be resolved on PATH.
 func executableAvailable(name string) bool {
 	_, err := exec.LookPath(name)
 	return err == nil
 }
 
+// pinnedSubmoduleMatches verifies that the Git HEAD commit of upstream/<moduleName>
+// matches expected.Commit from upstream-pins.json.
 func pinnedSubmoduleMatches(ctx context.Context, pluginRoot, moduleName string, expected pin) (bool, bool, string) {
 	if expected.Commit == "" {
 		return false, false, fmt.Sprintf("pin for %s is missing", moduleName)
@@ -407,6 +451,7 @@ func pinnedSubmoduleMatches(ctx context.Context, pluginRoot, moduleName string, 
 	return true, true, ""
 }
 
+// regularFile reports whether path exists and is a regular file.
 func regularFile(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && info.Mode().IsRegular()

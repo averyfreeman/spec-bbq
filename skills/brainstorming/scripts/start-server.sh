@@ -79,6 +79,9 @@ if [[ -n "$IDLE_TIMEOUT_MINUTES" ]]; then
   export BRAINSTORM_IDLE_TIMEOUT_MS=$(( IDLE_TIMEOUT_MINUTES * 60 * 1000 ))
 fi
 
+# Detect Windows/Git Bash/MSYS2/Cygwin shells where detached background daemons
+# are reaped and POSIX PIDs cannot be verified by Node.js.
+# Returns 0 when running under a Windows-like shell, 1 otherwise.
 is_windows_like_shell() {
   case "${OSTYPE:-}" in
     msys*|cygwin*|mingw*) return 0 ;;
