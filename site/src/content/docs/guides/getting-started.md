@@ -16,7 +16,7 @@ description: Install spec-bbq with its pinned upstream submodules across Hermes 
 Clone the tagged release recursively so both `upstream/spec-kit-official` and `upstream/spec-kit-brownfield` are checked out at their pinned commits:
 
 ```bash
-git clone --recurse-submodules --branch v0.9.0 https://github.com/averyfreeman/spec-bbq.git
+git clone --recurse-submodules --branch v0.9.1 https://github.com/averyfreeman/spec-bbq.git
 ```
 
 Or manage the full plugin fleet (`spec-bbq`, `task-runner`, `spit-roast`) automatically with [`plugin-governor`](https://github.com/averyfreeman/plugin-governor).

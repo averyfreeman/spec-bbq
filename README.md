@@ -2,7 +2,7 @@
 
 ![Spec BBQ hero](assets/hero.png)
 
-**`spec-bbq`** (`v0.9.0`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman**. Browse the full guides, architecture blueprint, and generated skill/MCP reference on the [Spec BBQ Documentation Site](https://averyfreeman.github.io/spec-bbq/).
+**`spec-bbq`** (`v0.9.1`) is a unified, multi-harness software engineering plugin maintained by **Avery Freeman**. Browse the full guides, architecture blueprint, and generated skill/MCP reference on the [Spec BBQ Documentation Site](https://averyfreeman.github.io/spec-bbq/).
 
 I loved using this plugin so much after I made it, I made sure to port it to every platform I use. Right now, the same plugin connects to four CLI platforms and two desktop counterparts:
 
@@ -71,7 +71,7 @@ Read the full documentation on the live [Spec BBQ Starlight Site](https://averyf
 Clone the tagged release with both required upstream submodules:
 
 ```bash
-git clone --recurse-submodules --branch v0.9.0 https://github.com/averyfreeman/spec-bbq.git
+git clone --recurse-submodules --branch v0.9.1 https://github.com/averyfreeman/spec-bbq.git
 ```
 
 Shortcuts: `bbq discover`, `bbq ideate`, `bbq ship`, `bbq revise`, `bbq fix`, `bbq adopt`, `bbq extend`, `bbq deepen`, `bbq review`.

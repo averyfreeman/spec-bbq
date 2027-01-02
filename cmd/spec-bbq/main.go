@@ -56,7 +56,7 @@ func resolvePluginRoot(root string) (string, error) {
 // newServer constructs the spec-bbq MCP server with version metadata from
 // plugin.json and registers all four read-only Spec Kit tools.
 func newServer(pluginRoot string) *mcp.Server {
-	serverVersion := "0.9.0"
+	serverVersion := "0.9.1"
 	var manifest pluginManifest
 	if err := readJSON(filepath.Join(pluginRoot, "plugin.json"), &manifest); err == nil && manifest.Version != "" {
 		serverVersion = manifest.Version

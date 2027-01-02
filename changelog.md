@@ -1,5 +1,10 @@
 # `spec-bbq` Changelog
 
+## v0.9.1
+
+- Replace opaque dark background in `assets/logo.svg` and `site/src/assets/logo.svg` with a transparent kettle-grill SVG tuned for both light and dark modes.
+- Generate multi-platform favicon bundle (`favicon.svg`, `favicon.ico`, `favicon-96x96.png`, `apple-touch-icon.png`, `manifest.json`, and PWA icons) via `@denkwerk/favicon-generator` and wire head links in `site/astro.config.mjs`.
+
 ## v0.9.0
 
 - Publish an Astro Starlight documentation site under `site/` with splash landing page, lifecycle guides, BBQ shortcut catalog, component blueprint, upstream pins reference, and GitHub Pages workflow (`.github/workflows/pages.yml`).
